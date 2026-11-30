@@ -7,6 +7,19 @@ $page_title = 'Complaints';
 $active_nav = 'complaints';
 
 // ---------------------------------------------------------------------
+// PENDING COUNT (used by the red alert on the sidebar "Complaints" item)
+//   complaints.php?pending_count=1  ->  {"count": N}
+// ---------------------------------------------------------------------
+if (isset($_GET['pending_count'])) {
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    $r = $conn->query("SELECT COUNT(*) AS c FROM complaint WHERE status = 'Pending'");
+    $n = $r ? (int)$r->fetch_assoc()['c'] : 0;
+    echo json_encode(['count' => $n]);
+    exit;
+}
+
+// ---------------------------------------------------------------------
 // MEDIA ENDPOINTS
 //   complaints.php?media=ID  -> the complaint photo
 //   complaints.php?video=ID  -> the complaint video
@@ -93,44 +106,102 @@ if (isset($_GET['video'])) {
 $success = '';
 $error = '';
 
+// Badge class for a complaint status
+function status_badge_class($status) {
+    if ($status === 'Pending')  return 'badge-pending';
+    if ($status === 'Rejected') return 'badge-rejected';
+    return 'badge-resolved';
+}
+
+// Real Philippine time (UTC+8), independent of the server / database timezone.
+function manila_now() {
+    return (new DateTime('now', new DateTimeZone('Asia/Manila')))->format('Y-m-d H:i:s');
+}
+
 // Resolve complaint
 if (isset($_POST['resolve_id'])) {
     $id = (int)$_POST['resolve_id'];
     $notes = trim($_POST['admin_notes'] ?? '');
+    $now = manila_now();
 
-    // Real Philippine time (UTC+8), independent of the server / database timezone.
-    // Requires the resolved_at column:
+    // Only a Pending complaint can be resolved. Requires the resolved_at column:
     //   ALTER TABLE complaint ADD COLUMN resolved_at DATETIME NULL AFTER status;
-    $now = (new DateTime('now', new DateTimeZone('Asia/Manila')))->format('Y-m-d H:i:s');
-
-    $stmt = $conn->prepare("UPDATE complaint SET status='Resolved', admin_notes=?, resolved_at=? WHERE id=?");
+    $stmt = $conn->prepare("UPDATE complaint SET status='Resolved', admin_notes=?, resolved_at=? WHERE id=? AND status='Pending'");
     $stmt->bind_param("ssi", $notes, $now, $id);
     $stmt->execute();
 
-    $stmt2 = $conn->prepare("SELECT resident_name, resident_id FROM complaint WHERE id=?");
-    $stmt2->bind_param("i", $id);
-    $stmt2->execute();
-    $complaint = $stmt2->get_result()->fetch_assoc();
+    if ($stmt->affected_rows > 0) {
+        $stmt2 = $conn->prepare("SELECT resident_name, resident_id FROM complaint WHERE id=?");
+        $stmt2->bind_param("i", $id);
+        $stmt2->execute();
+        $complaint = $stmt2->get_result()->fetch_assoc();
 
-    if ($complaint) {
-        $action = $complaint['resident_name'] . " Complaint was resolved";
-        $stmt3 = $conn->prepare("INSERT INTO activity_log (action) VALUES (?)");
-        $stmt3->bind_param("s", $action);
-        $stmt3->execute();
+        if ($complaint) {
+            $action = $complaint['resident_name'] . " Complaint was resolved";
+            $stmt3 = $conn->prepare("INSERT INTO activity_log (action) VALUES (?)");
+            $stmt3->bind_param("s", $action);
+            $stmt3->execute();
 
-        // Push notification to the resident's phone (a failure here never breaks the page)
-        if (!empty($complaint['resident_id'])) {
-            require_once '../includes/push.php';
-            $pushBody = $notes !== ''
-                ? mb_strimwidth($notes, 0, 120, '…')
-                : 'Your complaint has been marked as resolved.';
-            pushToUser($conn, 'resident', (int)$complaint['resident_id'],
-                       'Complaint resolved', $pushBody,
-                       ['type' => 'complaint_resolved', 'complaint_id' => $id]);
+            // Push notification to the resident's phone (a failure here never breaks the page)
+            if (!empty($complaint['resident_id'])) {
+                require_once '../includes/push.php';
+                $pushBody = $notes !== ''
+                    ? mb_strimwidth($notes, 0, 120, '…')
+                    : 'Your complaint has been marked as resolved.';
+                pushToUser($conn, 'resident', (int)$complaint['resident_id'],
+                           'Complaint resolved', $pushBody,
+                           ['type' => 'complaint_resolved', 'complaint_id' => $id]);
+            }
+        }
+
+        $success = 'Complaint marked as resolved.';
+    } else {
+        $error = 'That complaint is no longer pending.';
+    }
+}
+
+// Reject complaint (for false, joke, or duplicate complaints). A reason is required
+// so the resident knows why, and it stays on record.
+if (isset($_POST['reject_id'])) {
+    $id = (int)$_POST['reject_id'];
+    $reason = trim($_POST['reject_reason'] ?? '');
+
+    if ($reason === '') {
+        $error = 'Please enter a reason for rejecting the complaint.';
+    } else {
+        $now = manila_now();
+
+        // resolved_at doubles as the "closed on" date for rejected complaints
+        $stmt = $conn->prepare("UPDATE complaint SET status='Rejected', admin_notes=?, resolved_at=? WHERE id=? AND status='Pending'");
+        $stmt->bind_param("ssi", $reason, $now, $id);
+        $stmt->execute();
+
+        if ($stmt->affected_rows > 0) {
+            $stmt2 = $conn->prepare("SELECT resident_name, resident_id FROM complaint WHERE id=?");
+            $stmt2->bind_param("i", $id);
+            $stmt2->execute();
+            $complaint = $stmt2->get_result()->fetch_assoc();
+
+            if ($complaint) {
+                $action = $complaint['resident_name'] . " Complaint was rejected";
+                $stmt3 = $conn->prepare("INSERT INTO activity_log (action) VALUES (?)");
+                $stmt3->bind_param("s", $action);
+                $stmt3->execute();
+
+                // Let the resident know (a failure here never breaks the page)
+                if (!empty($complaint['resident_id'])) {
+                    require_once '../includes/push.php';
+                    pushToUser($conn, 'resident', (int)$complaint['resident_id'],
+                               'Complaint rejected', mb_strimwidth($reason, 0, 120, '…'),
+                               ['type' => 'complaint_rejected', 'complaint_id' => $id]);
+                }
+            }
+
+            $success = 'Complaint rejected.';
+        } else {
+            $error = 'That complaint is no longer pending.';
         }
     }
-
-    $success = 'Complaint marked as resolved.';
 }
 
 // Filter (columns are prefixed with c. / r. because complaint is joined to resident)
@@ -210,8 +281,15 @@ $complaints = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 include '../includes/admin_header.php';
 ?>
 
+<style>
+  .badge-rejected { background:#fee2e2; color:#b91c1c; }
+</style>
+
 <?php if ($success): ?>
     <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
+<?php endif; ?>
+<?php if ($error): ?>
+    <div class="alert alert-danger" style="background:#fee2e2;color:#b91c1c;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-weight:600;"><?= htmlspecialchars($error) ?></div>
 <?php endif; ?>
 
 <!-- FILTERS -->
@@ -224,6 +302,7 @@ include '../includes/admin_header.php';
         <option value="all" <?= $status_filter === 'all' ? 'selected' : '' ?>>All Status</option>
         <option value="Pending" <?= $status_filter === 'Pending' ? 'selected' : '' ?>>Pending</option>
         <option value="Resolved" <?= $status_filter === 'Resolved' ? 'selected' : '' ?>>Resolved</option>
+        <option value="Rejected" <?= $status_filter === 'Rejected' ? 'selected' : '' ?>>Rejected</option>
       </select>
       <button type="submit" class="btn btn-primary">Filter</button>
       <a href="complaints.php" class="btn" style="background:#f0f4f8;color:#333;">Reset</a>
@@ -291,7 +370,7 @@ include '../includes/admin_header.php';
         <tr>
           <td style="color:#aaa;font-size:12px;">#<?= (int)$c['id'] ?></td>
           <td>
-            <span class="badge <?= $c['status'] === 'Pending' ? 'badge-pending' : 'badge-resolved' ?>">
+            <span class="badge <?= status_badge_class($c['status']) ?>">
               <?= htmlspecialchars($c['status']) ?>
             </span>
           </td>
@@ -313,12 +392,16 @@ include '../includes/admin_header.php';
           <td style="font-size:12px;color:#888;white-space:nowrap;">
             <?= date('M d, Y', strtotime($c['created_at'])) ?>
           </td>
-          <td>
+          <td style="white-space:nowrap;">
             <button class="btn-view" onclick="viewComplaint(<?= htmlspecialchars(json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES) ?>)">View</button>
             <?php if ($c['status'] === 'Pending'): ?>
             <button class="btn btn-success btn-sm" style="margin-left:4px;"
                     onclick="resolveComplaint(<?= (int)$c['id'] ?>, <?= htmlspecialchars(json_encode($display_name, JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES) ?>)">
               Resolve
+            </button>
+            <button class="btn btn-sm" style="margin-left:4px;background:#ef4444;color:#fff;"
+                    onclick="rejectComplaint(<?= (int)$c['id'] ?>, <?= htmlspecialchars(json_encode($display_name, JSON_INVALID_UTF8_SUBSTITUTE), ENT_QUOTES) ?>)">
+              Reject
             </button>
             <?php endif; ?>
           </td>
@@ -372,11 +455,38 @@ include '../includes/admin_header.php';
   </div>
 </div>
 
+<!-- REJECT MODAL -->
+<div class="modal-overlay" id="rejectModal">
+  <div class="modal">
+    <div class="modal-header">Reject Complaint</div>
+    <form method="POST">
+      <div class="modal-body">
+        <p style="margin-bottom:16px;font-size:14px;">Rejecting complaint from <strong id="rejectName"></strong>. Use this for false, joke, or duplicate complaints. The resident will be notified with your reason.</p>
+        <input type="hidden" name="reject_id" id="rejectId">
+        <div class="form-group">
+          <label>Reason for rejection (required)</label>
+          <textarea name="reject_reason" id="rejectReason" class="form-control" placeholder="Example: This complaint appears to be a false report." rows="4" required></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" style="background:#f0f4f8;color:#333;" onclick="closeRejectModal()">Cancel</button>
+        <button type="submit" class="btn" style="background:#ef4444;color:#fff;">Reject Complaint</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 // Escapes text before it is placed into HTML (prevents injected markup from running).
 function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, ch =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function statusBadgeClass(status) {
+  if (status === 'Pending') return 'badge-pending';
+  if (status === 'Rejected') return 'badge-rejected';
+  return 'badge-resolved';
 }
 
 function viewComplaint(c) {
@@ -434,6 +544,19 @@ function viewComplaint(c) {
       </div>`;
   }
 
+  const rejected = c.status === 'Rejected';
+  const closedLabel = rejected ? 'Date Rejected' : 'Date Resolved';
+
+  const notesHTML = c.admin_notes ? (rejected ? `
+      <div style="background:#fef2f2;padding:16px;border-radius:10px;border:1px solid #fecaca;">
+        <strong>Reason for Rejection:</strong><br>
+        <span style="white-space:pre-wrap;">${esc(c.admin_notes)}</span>
+      </div>` : `
+      <div style="background:#f0fff4;padding:16px;border-radius:10px;border:1px solid #c3e6cb;">
+        <strong>Admin Notes:</strong><br>
+        <span style="white-space:pre-wrap;">${esc(c.admin_notes)}</span>
+      </div>`) : '';
+
   document.getElementById('viewModalTitle').textContent = `Complaint #${c.id} — ${c.status}`;
 
   document.getElementById('viewModalBody').innerHTML = `
@@ -442,21 +565,17 @@ function viewComplaint(c) {
       <div><strong>Barangay:</strong> ${esc(barangay)}</div>
       <div><strong>Waste Type:</strong> ${esc(wasteType)}</div>
       <div><strong>Status:</strong>
-        <span class="badge ${c.status === 'Pending' ? 'badge-pending' : 'badge-resolved'}">${esc(c.status)}</span>
+        <span class="badge ${statusBadgeClass(c.status)}">${esc(c.status)}</span>
       </div>
       <div><strong>Date Filed:</strong> ${esc(c.created_at)}</div>
-      ${c.resolved_at ? `<div><strong>Date Resolved:</strong> ${esc(c.resolved_at)}</div>` : ''}
+      ${c.resolved_at ? `<div><strong>${closedLabel}:</strong> ${esc(c.resolved_at)}</div>` : ''}
       ${photoHTML}
       ${videoHTML}
       <div style="background:#f8faff;padding:16px;border-radius:10px;border:1px solid #e3ecff;">
         <strong>Description:</strong><br>
         <span style="font-size:14.5px;line-height:1.65;white-space:pre-wrap;">${esc(description) || '—'}</span>
       </div>
-      ${c.admin_notes ? `
-      <div style="background:#f0fff4;padding:16px;border-radius:10px;border:1px solid #c3e6cb;">
-        <strong>Admin Notes:</strong><br>
-        <span style="white-space:pre-wrap;">${esc(c.admin_notes)}</span>
-      </div>` : ''}
+      ${notesHTML}
     </div>
   `;
 
@@ -477,6 +596,17 @@ function resolveComplaint(id, name) {
 
 function closeResolveModal() {
   document.getElementById('resolveModal').classList.remove('open');
+}
+
+function rejectComplaint(id, name) {
+  document.getElementById('rejectId').value = id;
+  document.getElementById('rejectName').textContent = name;
+  document.getElementById('rejectReason').value = '';
+  document.getElementById('rejectModal').classList.add('open');
+}
+
+function closeRejectModal() {
+  document.getElementById('rejectModal').classList.remove('open');
 }
 
 document.querySelectorAll('.modal-overlay').forEach(m => {
