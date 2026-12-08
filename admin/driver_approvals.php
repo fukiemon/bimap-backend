@@ -170,7 +170,8 @@ $pending = $conn->query("SELECT * FROM driver WHERE is_verified=0 ORDER BY creat
 // Verified drivers (no LIMIT so the filter counts stay accurate)
 $verified = $conn->query(
     "SELECT id, first_name, last_name, email, phone, location, driver_license, license_number,
-            is_suspended, suspended_reason, suspended_at, created_at
+            is_suspended, suspended_reason, suspended_at, created_at,
+            IF(profile_pic LIKE 'data:%', SUBSTRING(SHA1(profile_pic), 1, 24), NULL) AS pic_token
      FROM driver WHERE is_verified=1
      ORDER BY created_at DESC"
 )->fetch_all(MYSQLI_ASSOC);
@@ -193,8 +194,22 @@ function render_driver_card($d) {
             <span class="approved-badge">✅ Approved</span>
         <?php endif; ?>
 
+        <?php
+            // Profile picture is served by api/media.php (the DB stores it as base64).
+            $picUrl = null;
+            if (!empty($d['pic_token'])) {
+                global $DRIVER_UPLOAD_BASE;
+                $mediaBase = !empty($DRIVER_UPLOAD_BASE) ? rtrim($DRIVER_UPLOAD_BASE, '/') . '/api/media.php' : '../api/media.php';
+                $picUrl = $mediaBase . '?t=driver&f=profile_pic&id=' . (int)$d['id'] . '&k=' . urlencode($d['pic_token']);
+            }
+        ?>
         <div class="dc-top" style="margin-top:8px">
-            <div class="dc-avatar">🚛</div>
+            <div class="dc-avatar">
+                <?php if ($picUrl): ?>
+                    <img src="<?= htmlspecialchars($picUrl) ?>" alt=""
+                         onerror="var p=this.parentNode; p.textContent='🚛'">
+                <?php else: ?>🚛<?php endif; ?>
+            </div>
             <div class="dc-info">
                 <div class="dc-name"><?= htmlspecialchars($fullName) ?></div>
                 <div class="dc-meta"><?= htmlspecialchars($d['phone'] ?? $d['email'] ?? '—') ?></div>
@@ -242,6 +257,8 @@ include '../includes/admin_header.php';
 .driver-card.is-suspended{background:#fff8f8;border-color:#ffcdd2}
 .dc-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
 .dc-avatar{width:50px;height:50px;background:#e8f0fe;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.dc-avatar{overflow:hidden}
+.dc-avatar img{width:100%;height:100%;object-fit:cover}
 .dc-info{flex:1}
 .dc-name{font-size:16px;font-weight:800;color:#0d1b2a;margin-bottom:2px}
 .dc-meta{font-size:12px;color:#6b7a99;font-weight:600}
