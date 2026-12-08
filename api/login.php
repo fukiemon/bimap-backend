@@ -17,8 +17,12 @@
 //
 // NOTE: drivers no longer have an assigned_barangay column. For drivers,
 // "barangay" now carries the driver's location text.
+//
+// IMAGES: profile pictures / license photos live in the database as data URIs.
+// They are returned as URLs served by api/media.php (see media_helpers.php).
 
 require_once __DIR__ . '/../includes/api_helpers.php';
+require_once __DIR__ . '/media_helpers.php';
 
 const LOGIN_MAX_ATTEMPTS = 5;
 const LOGIN_LOCK_MINUTES = 15;
@@ -101,7 +105,7 @@ if ($userType === 'driver' && (int)($user['is_verified'] ?? 0) === 0) {
     json_error('Your driver account is still pending admin approval.', 403);
 }
 
-// NEW: block suspended drivers (checked after the password so the status
+// Block suspended drivers (checked after the password so the status
 // is only revealed to someone who knows the correct password).
 if ($userType === 'driver' && (int)($user['is_suspended'] ?? 0) === 1) {
     json_error('Your account has been suspended. Please contact the admin.', 403);
@@ -112,27 +116,6 @@ $token = generate_token([
     'user_id'   => (int)$user['id'],
 ]);
 
-// Turns a stored file path (e.g. "uploads/profiles/ab12.jpg") into a full
-// URL the app can load. profile.php returns "profile_pic_url" in this form;
-// login.php only returned the raw path, which is why the picture vanished
-// after logging out and back in.
-function public_file_url($path): ?string
-{
-    $path = trim((string)$path);
-    if ($path === '' || strncmp($path, 'data:', 5) === 0) {
-        return null;
-    }
-    if (preg_match('#^https?://#i', $path)) {
-        return $path;
-    }
-    $https  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-           || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-    $scheme = $https ? 'https' : 'http';
-    $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    // Same format as public_url() in profile.php: scheme://host/<stored path>.
-    return $scheme . '://' . $host . '/' . ltrim($path, '/');
-}
-
 // ---- Profile payload (never include the password hash) ----
 $middleName    = trim((string)($user['middle_name'] ?? ''));
 $nameExtension = trim((string)($user['name_extension'] ?? ''));
@@ -140,6 +123,8 @@ $fullName = trim(implode(' ', array_filter(
     [$user['first_name'], $middleName, $user['last_name'], $nameExtension],
     fn($p) => trim((string)$p) !== ''
 )));
+
+$picUrl = media_url($userType, 'profile_pic', (int)$user['id'], $user['profile_pic'] ?? null);
 
 $profile = [
     'id'          => (int)$user['id'],
@@ -152,17 +137,12 @@ $profile = [
     'email'       => $user['email'],
     'phone'       => $user['phone'] ?? null,
     'role'        => $userType,
-    'profile_pic' => $user['profile_pic'] ?? null,
-    'profile_pic_url' => public_file_url($user['profile_pic'] ?? null),
+    'profile_pic' => $picUrl,      // a URL now (never the raw base64)
+    'profile_pic_url' => $picUrl,
     'created_at'  => $user['created_at'] ?? null,
 ];
 
 if ($userType === 'driver') {
-    // Old rows may hold a base64 data URI in license_photo; don't ship that
-    // (it can be megabytes). Only return it when it is a file path.
-    $photo = (string)($user['license_photo'] ?? '');
-    $photoPath = ($photo !== '' && strncmp($photo, 'data:', 5) !== 0) ? $photo : null;
-
     // The table has both driver_license and license_number; use whichever is filled.
     $licenseNo = ($user['driver_license'] ?? '') !== ''
         ? $user['driver_license']
@@ -171,7 +151,7 @@ if ($userType === 'driver') {
     // assigned_barangay was removed: the driver's location text now plays that role.
     $profile['barangay']          = $user['location'] ?? null;
     $profile['license_number']    = $licenseNo;
-    $profile['license_photo']     = $photoPath;   // e.g. "uploads/licenses/ab12....jpg"
+    $profile['license_photo']     = media_url('driver', 'license_photo', (int)$user['id'], $user['license_photo'] ?? null);
     $profile['location']          = $user['location'] ?? null;
 } else {
     $profile['barangay']          = $user['barangay'] ?? null;
