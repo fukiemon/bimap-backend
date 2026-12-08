@@ -11,22 +11,41 @@ $SELF = strtok($_SERVER['REQUEST_URI'], '?');
 $page_title = 'Driver Approvals';
 $active_nav = 'driver_approvals';
 
-// Host where your API / driver app saves uploaded files, e.g. 'https://your-api-host.com'
-// (no trailing slash). Leave empty only if the uploads folder sits in the same
-// project as this admin folder.
-$DRIVER_UPLOAD_BASE = '';
+// Host where your API / driver app saves uploaded files (no trailing slash, no /api).
+// DB paths like "uploads/licenses/xxx.jpg" become
+// https://bimap-backend.onrender.com/uploads/licenses/xxx.jpg
+$DRIVER_UPLOAD_BASE = 'https://bimap-backend.onrender.com';
 
 // Turns a stored photo value into something usable in <img src>.
-// Handles base64 data URIs, full URLs, and relative file paths.
+// Handles base64 data URIs, raw base64, full URLs, and relative file paths.
 function photo_src($v) {
     global $DRIVER_UPLOAD_BASE;
     $v = trim((string)$v);
     if ($v === '') return null;
+
+    // Already a data URI or full URL
     if (strncmp($v, 'data:', 5) === 0 || preg_match('#^https?://#i', $v)) return $v;
 
+    // Raw base64 saved without the "data:" prefix
+    if (strlen($v) > 200
+        && strspn($v, 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=' . "\r\n") === strlen($v)) {
+        $mime = 'image/jpeg';
+        if (strncmp($v, 'iVBOR', 5) === 0)      $mime = 'image/png';
+        elseif (strncmp($v, 'R0lGOD', 6) === 0) $mime = 'image/gif';
+        elseif (strncmp($v, 'UklGR', 5) === 0)  $mime = 'image/webp';
+        return "data:$mime;base64," . preg_replace('/\s+/', '', $v);
+    }
+
     $clean = ltrim(str_replace('\\', '/', $v), '/');
+
+    // Files hosted on your API / app server
     if (!empty($DRIVER_UPLOAD_BASE)) {
         return rtrim($DRIVER_UPLOAD_BASE, '/') . '/' . $clean;
+    }
+
+    // Otherwise look for the file on this server in a few likely places
+    foreach (['../', '../../', '../api/', '../driver/', '../../api/'] as $prefix) {
+        if (file_exists(__DIR__ . '/' . $prefix . $clean)) return $prefix . $clean;
     }
     return '../' . $clean;
 }
@@ -538,8 +557,15 @@ async function openDetails(id) {
 
         const head = el('div', 'dm-head');
         const pic = el('div', 'dm-pic');
-        if (d.pic_src) { const img = document.createElement('img'); img.src = d.pic_src; pic.appendChild(img); }
-        else pic.textContent = '🚛';
+        if (d.pic_src) {
+            const img = document.createElement('img');
+            img.src = d.pic_src;
+            // If the profile photo can't load, fall back to the truck icon
+            img.onerror = () => { img.remove(); pic.textContent = '🚛'; };
+            pic.appendChild(img);
+        } else {
+            pic.textContent = '🚛';
+        }
         head.appendChild(pic);
         head.appendChild(el('div', 'dm-name', (d.first_name || '') + ' ' + (d.last_name || '')));
         body.appendChild(head);
