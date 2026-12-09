@@ -909,11 +909,12 @@ footer {
       </div>
 
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:22px;align-items:center;">
-        <a href="https://malita.gov.ph/wp-content/uploads/2022/07/MENRO-Citizens-Charter.pdf" target="_blank" class="btn-hero primary" style="font-size:13px;padding:10px 20px;">
+        <!-- FIXED: old 2022 PDF links returned 404. Now point to the LGU's live pages. -->
+        <a href="https://malita.gov.ph/documents/citizens-charter/" target="_blank" rel="noopener" class="btn-hero primary" style="font-size:13px;padding:10px 20px;">
           <i class="fa-solid fa-file-pdf"></i> Citizens Charter
         </a>
-        <a href="https://malita.gov.ph/wp-content/uploads/2022/07/MENRO-Organizational-Chart.pdf" target="_blank" class="btn-hero secondary" style="font-size:13px;padding:10px 20px;background:rgba(46,125,50,0.1);border-color:rgba(46,125,50,0.4);color:#2e7d32;">
-          <i class="fa-solid fa-sitemap"></i> Organizational Chart
+        <a href="https://malita.gov.ph/directory/municipal-environment-and-natural-resources-office/" target="_blank" rel="noopener" class="btn-hero secondary" style="font-size:13px;padding:10px 20px;background:rgba(46,125,50,0.1);border-color:rgba(46,125,50,0.4);color:#2e7d32;">
+          <i class="fa-solid fa-users"></i> MENRO Staff Directory
         </a>
         <div style="font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;">
           <i class="fa-solid fa-envelope" style="color:#2e7d32;"></i>
