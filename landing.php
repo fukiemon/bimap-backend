@@ -664,7 +664,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
             <div class="icon"><i class="fa-solid fa-leaf"></i></div>
             <div>
               <strong>Environment &amp; Natural Resources (MENRO)</strong>
-              The MENRO is mandated under RA 7160 to conserve, preserve, and protect the environment and natural resources of the Municipality. Led by Roberto A. Daligdig, the office promotes ecological balance and environmental protection through community education and sustainable resource management. Contact: <a href="mailto:menro@malita.gov.ph" style="color:var(--blue);">menro@malita.gov.ph</a>
+              The MENRO is mandated under RA 7160 to conserve, preserve, and protect the environment and natural resources of the Municipality. Led by Roberto A. Daligdig, the office promotes ecological balance and environmental protection through community education and sustainable resource management. Contact: <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=menro@malita.gov.ph" target="_blank" rel="noopener" style="color:var(--blue);">menro@malita.gov.ph</a>
             </div>
           </li>
         </ul>
@@ -788,7 +788,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
         </a>
         <div style="font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;">
           <i class="fa-solid fa-envelope" style="color:#2e7d32;"></i>
-          <a href="mailto:menro@malita.gov.ph" style="color:var(--blue);text-decoration:none;">menro@malita.gov.ph</a>
+          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=menro@malita.gov.ph" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none;">menro@malita.gov.ph</a>
         </div>
         <div style="font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;">
           <i class="fa-solid fa-phone" style="color:#2e7d32;"></i> 0942 745 4941
