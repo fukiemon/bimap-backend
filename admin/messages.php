@@ -48,8 +48,8 @@ foreach ($drivers as $d) $driverById[(int)$d['id']] = $d;
 $threads=$conn->query("SELECT dm.driver_id,
     COALESCE(NULLIF(TRIM(CONCAT(MAX(d.first_name),' ',MAX(d.last_name))),''), MAX(dm.driver_name)) as driver_name,
     MAX(d.phone) as phone, MAX(d.email) as email,
-    (SELECT message FROM driver_message WHERE driver_id=dm.driver_id ORDER BY created_at DESC LIMIT 1) as last_msg,
-    (SELECT created_at FROM driver_message WHERE driver_id=dm.driver_id ORDER BY created_at DESC LIMIT 1) as last_time,
+    (SELECT message FROM driver_message WHERE driver_id=dm.driver_id ORDER BY created_at DESC, id DESC LIMIT 1) as last_msg,
+    (SELECT created_at FROM driver_message WHERE driver_id=dm.driver_id ORDER BY created_at DESC, id DESC LIMIT 1) as last_time,
     (SELECT COUNT(*) FROM driver_message WHERE driver_id=dm.driver_id AND sender='driver' AND is_read=0) as unread
     FROM driver_message dm LEFT JOIN driver d ON d.id=dm.driver_id GROUP BY dm.driver_id ORDER BY last_time DESC")->fetch_all(MYSQLI_ASSOC);
 
@@ -60,7 +60,7 @@ $selectedDriverRow = $driverById[$selected_driver] ?? null; // null if not a ver
 $conversation=[];
 $selected_name='';
 if ($selected_driver) {
-    $stmt=$conn->prepare("SELECT * FROM driver_message WHERE driver_id=? ORDER BY created_at ASC LIMIT 100");
+    $stmt=$conn->prepare("SELECT * FROM driver_message WHERE driver_id=? ORDER BY created_at ASC, id ASC LIMIT 100");
     $stmt->bind_param("i",$selected_driver);
     $stmt->execute();
     $res=$stmt->get_result();
@@ -223,7 +223,7 @@ body{height:100vh;height:100dvh;min-height:0;overflow:hidden}
       <div class="ch-avatar">🚛</div>
       <div><div class="ch-name"><?= htmlspecialchars($selected_name !== '' ? $selected_name : 'Driver') ?></div><div class="ch-status">Driver</div></div>
     </div>
-    <div class="chat-messages" id="cm" data-last-id="<?= !empty($conversation) ? (int)end($conversation)['id'] : 0 ?>">
+    <div class="chat-messages" id="cm" data-last-id="<?= !empty($conversation) ? (int)max(array_column($conversation, 'id')) : 0 ?>">
       <?php if (empty($conversation)): ?>
       <div class="empty-note" id="emptyNote">No messages yet.<br>Type below to start the conversation.</div>
       <?php endif; ?>
@@ -317,6 +317,21 @@ const ri = document.getElementById('replyInput');
 const form = document.getElementById('replyForm');
 const sendBtn = document.getElementById('sendBtn');
 
+// Guards that stop the same message being drawn more than once.
+let sending = false;   // a send request is in flight
+let polling = false;   // a poll request is in flight
+
+// True if a bubble for this message id is already on screen.
+function hasMsg(id) {
+    return !!document.querySelector('.btime[data-id="' + id + '"]');
+}
+
+// Only ever move the "last seen id" forward, never backward.
+function setLastId(id) {
+    if (!cm) return;
+    cm.dataset.lastId = Math.max(parseInt(cm.dataset.lastId || 0, 10), parseInt(id, 10));
+}
+
 // Removes the "No messages yet" hint once the first message appears.
 function removeEmptyNote() {
     const note = document.getElementById('emptyNote');
@@ -360,9 +375,11 @@ function markSeen(id, time) {
 if (form) {
     form.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (sending) return;              // ignore double clicks / double Enter
         const text = ri.value.trim();
         if (!text) return;
 
+        sending = true;
         sendBtn.disabled = true;
         const fd = new FormData(form);
 
@@ -371,8 +388,11 @@ if (form) {
             .then(data => {
                 if (data.success) {
                     removeEmptyNote();
-                    cm.appendChild(escapeAndBuildBubble(data.message, 'admin', data.time, data.id));
-                    cm.dataset.lastId = data.id;
+                    // A poll may already have drawn this message; don't draw it twice.
+                    if (!hasMsg(data.id)) {
+                        cm.appendChild(escapeAndBuildBubble(data.message, 'admin', data.time, data.id));
+                    }
+                    setLastId(data.id);
                     scrollToBottom();
                     ri.value = '';
                     ri.style.height = 'auto';
@@ -381,7 +401,7 @@ if (form) {
                 }
             })
             .catch(() => alert('Network error sending message.'))
-            .finally(() => { sendBtn.disabled = false; ri.focus(); });
+            .finally(() => { sending = false; sendBtn.disabled = false; ri.focus(); });
     });
 
     ri.addEventListener('input', function () {
@@ -396,24 +416,31 @@ if (form) {
     });
 }
 
-// Poll every 3s: new messages + which of my messages the driver has seen
+// Poll every 3s: new messages + which of my messages the driver has seen.
+// Only one poll runs at a time, and polling pauses while a send is in progress.
 if (driverId && cm) {
     setInterval(function () {
+        if (polling || sending) return;
+        polling = true;
+
         fetch('messages_poll.php?driver=' + driverId + '&after_id=' + cm.dataset.lastId)
             .then(r => r.json())
             .then(data => {
                 const msgs = data.messages || [];
-                if (msgs.length) {
-                    removeEmptyNote();
-                    msgs.forEach(m => {
+                let added = false;
+                msgs.forEach(m => {
+                    if (!hasMsg(m.id)) {      // skip anything already on screen
+                        removeEmptyNote();
                         cm.appendChild(escapeAndBuildBubble(m.message, m.sender, m.time, m.id));
-                        cm.dataset.lastId = m.id;
-                    });
-                    scrollToBottom();
-                }
+                        added = true;
+                    }
+                    setLastId(m.id);
+                });
+                if (added) scrollToBottom();
                 (data.seen || []).forEach(s => markSeen(s.id, s.time));
             })
-            .catch(() => { /* silent fail, retry next interval */ });
+            .catch(() => { /* silent fail, retry next interval */ })
+            .finally(() => { polling = false; });
     }, 3000);
 }
 
