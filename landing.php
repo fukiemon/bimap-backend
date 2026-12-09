@@ -287,8 +287,9 @@ nav {
 .app-section { background: var(--off-white); }
 .phone-row { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-top: 36px; }
 .phone-item { text-align: center; }
-.phone-frame { width: 230px; border: 8px solid #0d1c3a; border-radius: 34px; overflow: hidden; background: #0d1c3a; box-shadow: 0 20px 50px rgba(13,71,161,0.25); }
-.phone-frame img { width: 100%; display: block; }
+/* Screenshots already include a phone mockup, so no extra frame; multiply blends their white background into the section */
+.phone-frame { width: 250px; }
+.phone-frame img { width: 100%; display: block; mix-blend-mode: multiply; }
 .phone-item figcaption { margin-top: 16px; font-size: 14px; font-weight: 700; color: var(--text); }
 
 /* ======== FEATURES ======== */
@@ -615,7 +616,11 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
     <p class="section-desc fade-up">Track the garbage truck, report concerns, and get LGU updates right from your phone.</p>
     <div class="phone-row fade-up">
       <figure class="phone-item">
-        <div class="phone-frame"><img src="assets/screenshots/resident-home.png" alt="BiMAP resident home screen" loading="lazy" onerror="this.closest('.phone-item').style.display='none';"></div>
+        <div class="phone-frame"><img src="assets/screenshots/login_screen.png" alt="BiMAP login screen" loading="lazy" onerror="this.closest('.phone-item').style.display='none';"></div>
+        <figcaption>Login Screen</figcaption>
+      </figure>
+      <figure class="phone-item">
+        <div class="phone-frame"><img src="assets/screenshots/resident_home.png" alt="BiMAP resident home screen" loading="lazy" onerror="this.closest('.phone-item').style.display='none';"></div>
         <figcaption>Resident Home</figcaption>
       </figure>
       <figure class="phone-item">
@@ -623,7 +628,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
         <figcaption>Live Truck Tracking</figcaption>
       </figure>
       <figure class="phone-item">
-        <div class="phone-frame"><img src="assets/screenshots/driver-home.png" alt="BiMAP driver home screen" loading="lazy" onerror="this.closest('.phone-item').style.display='none';"></div>
+        <div class="phone-frame"><img src="assets/screenshots/driver_home.png" alt="BiMAP driver home screen" loading="lazy" onerror="this.closest('.phone-item').style.display='none';"></div>
         <figcaption>Driver App</figcaption>
       </figure>
     </div>
