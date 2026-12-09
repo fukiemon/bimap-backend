@@ -629,7 +629,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
       </figure>
       <figure class="phone-item">
         <div class="phone-frame"><img src="assets/screenshots/driver_home.png" alt="BiMAP driver home screen" loading="lazy" onerror="this.closest('.phone-item').style.display='none';"></div>
-        <figcaption>Driver App</figcaption>
+        <figcaption>Driver Home</figcaption>
       </figure>
     </div>
   </div>
