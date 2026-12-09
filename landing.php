@@ -47,20 +47,8 @@ nav {
   height: 68px;
 }
 
-.nav-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-}
-
-.nav-logo {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));
-}
-
+.nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.nav-logo { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3)); }
 .nav-title { display: flex; flex-direction: column; line-height: 1.1; }
 .nav-title .brand-name { font-size: 18px; font-weight: 900; color: #fff; letter-spacing: 0.5px; }
 .nav-title .brand-sub { font-size: 10px; font-weight: 600; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
@@ -76,7 +64,6 @@ nav {
   font-family: 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.2s;
   text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
 }
-
 .btn-nav-login.outline { border: 1.5px solid rgba(255,255,255,0.35); color: rgba(255,255,255,0.85); background: transparent; }
 .btn-nav-login.outline:hover { border-color: var(--gold); color: var(--gold); }
 .btn-nav-login.solid { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white; border: none; }
@@ -94,7 +81,7 @@ nav {
 
 .hero-bg-pattern {
   position: absolute; inset: 0; opacity: 0.06;
-  background-image: 
+  background-image:
     radial-gradient(circle at 20% 50%, rgba(255,255,255,0.4) 1px, transparent 1px),
     radial-gradient(circle at 80% 20%, rgba(255,255,255,0.3) 1px, transparent 1px);
   background-size: 60px 60px, 40px 40px;
@@ -136,11 +123,20 @@ nav {
 .btn-hero.secondary { background: rgba(255,255,255,0.1); color: white; border: 1.5px solid rgba(255,255,255,0.3); backdrop-filter: blur(8px); }
 .btn-hero.secondary:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.5); transform: translateY(-2px); }
 
+/* APK download button */
+.btn-apk {
+  background: linear-gradient(135deg, #3ddc84, #1b9e55);
+  color: #06210f; border: none;
+  box-shadow: 0 8px 24px rgba(61,220,132,0.35);
+}
+.btn-apk:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(61,220,132,0.5); }
+.apk-note { font-size: 12px; color: rgba(255,255,255,0.55); font-weight: 600; margin-top: 12px; line-height: 1.5; max-width: 420px; }
+.apk-note.dark { color: var(--muted); max-width: 100%; margin-top: 12px; }
+
 .hero-stats { display: flex; gap: 32px; margin-top: 48px; padding-top: 36px; border-top: 1px solid rgba(255,255,255,0.1); }
 .hero-stat .stat-num { font-size: 30px; font-weight: 900; color: white; line-height: 1; }
 .hero-stat .stat-label { font-size: 12px; color: rgba(255,255,255,0.55); font-weight: 600; margin-top: 4px; letter-spacing: 0.5px; }
 
-/* Hero visual - Mayor photo card */
 .hero-visual { display: flex; justify-content: center; align-items: center; position: relative; }
 
 .mayor-card {
@@ -161,13 +157,8 @@ nav {
 }
 
 .mayor-photo {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 4px solid var(--gold);
-  margin: 0 auto 16px;
-  display: block;
+  width: 140px; height: 140px; border-radius: 50%; object-fit: cover;
+  border: 4px solid var(--gold); margin: 0 auto 16px; display: block;
   box-shadow: 0 8px 28px rgba(0,0,0,0.3);
 }
 
@@ -175,24 +166,14 @@ nav {
 .mayor-card-title { color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
 
 .mayor-seal {
-  width: 56px;
-  height: 56px;
-  margin: 0 auto;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.1);
-  border: 2px solid rgba(200,165,90,0.4);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 26px;
+  width: 56px; height: 56px; margin: 0 auto; border-radius: 50%;
+  background: rgba(255,255,255,0.1); border: 2px solid rgba(200,165,90,0.4);
+  display: flex; align-items: center; justify-content: center; font-size: 26px;
 }
 
 .mayor-card-footer {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255,255,255,0.1);
-  font-size: 11px;
-  color: rgba(255,255,255,0.5);
-  font-weight: 600;
-  letter-spacing: 0.5px;
+  margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 11px; color: rgba(255,255,255,0.5); font-weight: 600; letter-spacing: 0.5px;
 }
 
 .hero-glow-ring {
@@ -227,22 +208,13 @@ nav {
 }
 
 .lgu-logo-wrap { display: flex; align-items: center; gap: 16px; }
-
-.lgu-seal-img {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  border: 2px solid var(--gold);
-  object-fit: cover;
-  flex-shrink: 0;
-}
+.lgu-seal-img { width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; flex-shrink: 0; }
 
 .lgu-text .lgu-label { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; }
 .lgu-text .lgu-name { font-size: 20px; font-weight: 900; color: white; line-height: 1.1; }
 .lgu-text .lgu-loc { font-size: 12.5px; color: rgba(255,255,255,0.6); font-weight: 600; margin-top: 2px; }
 
 .lgu-divider { width: 1px; height: 50px; background: rgba(200,165,90,0.3); }
-
 .lgu-tagline { font-size: 15px; color: rgba(255,255,255,0.8); font-weight: 600; font-style: italic; max-width: 380px; text-align: center; }
 
 /* ======== SECTIONS ======== */
@@ -259,32 +231,16 @@ nav {
 
 /* About section */
 .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
-
 .about-image-wrap { position: relative; }
 
-.about-img-card {
-  border-radius: 24px;
-  overflow: hidden;
-  aspect-ratio: 4/3;
-  position: relative;
-  box-shadow: 0 20px 60px rgba(13,71,161,0.3);
-}
-
-.about-img-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
+.about-img-card { border-radius: 24px; overflow: hidden; aspect-ratio: 4/3; position: relative; box-shadow: 0 20px 60px rgba(13,71,161,0.3); }
+.about-img-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 .about-img-overlay {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
+  position: absolute; bottom: 0; left: 0; right: 0;
   background: linear-gradient(to top, rgba(13,28,58,0.88) 0%, transparent 70%);
-  padding: 24px 20px 20px;
-  color: white;
+  padding: 24px 20px 20px; color: white;
 }
-
 .about-img-overlay .overlay-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
 .about-img-overlay .overlay-sub { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 600; }
 
@@ -302,32 +258,14 @@ nav {
 .about-info-list li strong { color: var(--text); display: block; font-weight: 700; font-size: 14px; margin-bottom: 2px; }
 
 /* ======== MAYOR SECTION ======== */
-.mayor-section {
-  background: var(--off-white);
-  padding: 64px 40px;
-}
-
-.mayor-section-inner {
-  max-width: 1200px; margin: 0 auto;
-  display: flex; align-items: center; gap: 60px;
-}
-
-.mayor-photo-wrap {
-  flex-shrink: 0;
-  text-align: center;
-}
-
+.mayor-section { background: var(--off-white); padding: 64px 40px; }
+.mayor-section-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 60px; }
+.mayor-photo-wrap { flex-shrink: 0; text-align: center; }
 .mayor-full-photo {
-  width: 200px;
-  height: 240px;
-  object-fit: cover;
-  object-position: top;
-  border-radius: 20px;
-  box-shadow: 0 16px 48px rgba(13,71,161,0.2);
-  border: 4px solid white;
-  display: block;
+  width: 200px; height: 240px; object-fit: cover; object-position: top;
+  border-radius: 20px; box-shadow: 0 16px 48px rgba(13,71,161,0.2);
+  border: 4px solid white; display: block;
 }
-
 .mayor-details { flex: 1; }
 .mayor-eyebrow { font-size: 12px; font-weight: 800; color: var(--blue); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
 .mayor-name { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
@@ -336,7 +274,6 @@ nav {
 
 /* ======== FEATURES ======== */
 .features-section { background: var(--off-white); }
-
 .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
 
 .feature-card { background: white; border-radius: 20px; padding: 32px 28px; border: 1.5px solid var(--border); transition: all 0.3s ease; position: relative; overflow: hidden; }
@@ -350,7 +287,6 @@ nav {
 
 /* ======== SERVICES ======== */
 .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 48px; }
-
 .service-card { background: white; border-radius: 18px; padding: 28px 22px; text-align: center; border: 1.5px solid var(--border); transition: all 0.3s; cursor: default; }
 .service-card:hover { border-color: var(--blue); box-shadow: 0 10px 32px rgba(26,115,232,0.12); transform: translateY(-4px); }
 .service-icon-wrap { width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, #1a73e8, #0d47a1); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; margin: 0 auto 16px; }
@@ -364,20 +300,8 @@ nav {
 
 .news-featured { background: white; border-radius: 20px; overflow: hidden; border: 1.5px solid var(--border); transition: all 0.3s; }
 .news-featured:hover { box-shadow: 0 16px 48px rgba(0,0,0,0.1); transform: translateY(-3px); }
-
-.news-featured-img {
-  height: 220px;
-  overflow: hidden;
-  position: relative;
-}
-
-.news-featured-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
+.news-featured-img { height: 220px; overflow: hidden; position: relative; }
+.news-featured-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .news-featured-body { padding: 28px; }
 
 .news-tag { display: inline-block; background: #e8f0fe; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; border-radius: 6px; padding: 4px 10px; margin-bottom: 12px; }
@@ -395,48 +319,21 @@ nav {
 
 /* ======== GALLERY STRIP ======== */
 .gallery-section { padding: 80px 40px; }
+.gallery-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 48px; }
 
-.gallery-strip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-top: 48px;
-}
-
-.gallery-item {
-  border-radius: 16px;
-  overflow: hidden;
-  aspect-ratio: 4/3;
-  position: relative;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-  transition: all 0.3s;
-}
-
+.gallery-item { border-radius: 16px; overflow: hidden; aspect-ratio: 4/3; position: relative; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.1); transition: all 0.3s; }
 .gallery-item:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.18); }
 .gallery-item:hover .gallery-overlay { opacity: 1; }
-
 .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
 .gallery-item:hover img { transform: scale(1.06); }
 
-.gallery-overlay {
-  position: absolute; inset: 0;
-  background: rgba(13,71,161,0.7);
-  display: flex; align-items: center; justify-content: center;
-  opacity: 0; transition: opacity 0.3s;
-}
+.gallery-overlay { position: absolute; inset: 0; background: rgba(13,71,161,0.7); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; }
 .gallery-overlay i { color: white; font-size: 24px; }
 
-.gallery-label {
-  position: absolute; bottom: 0; left: 0; right: 0;
-  background: linear-gradient(to top, rgba(13,28,58,0.9) 0%, transparent 100%);
-  padding: 20px 14px 12px;
-  color: white; font-size: 11.5px; font-weight: 700;
-}
+.gallery-label { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(13,28,58,0.9) 0%, transparent 100%); padding: 20px 14px 12px; color: white; font-size: 11.5px; font-weight: 700; }
 
 /* ======== HOTLINES ======== */
 .hotlines-header { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
-
 .hotlines-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
 
 .hotline-card { background: white; border-radius: 16px; padding: 22px 20px; border: 1.5px solid var(--border); display: flex; align-items: center; gap: 16px; transition: all 0.25s; }
@@ -454,22 +351,12 @@ nav {
 .hc-name { font-size: 14.5px; font-weight: 800; color: var(--text); margin: 2px 0; }
 .hc-num { font-size: 13px; color: var(--blue); font-weight: 700; }
 
-/* Emergency hotline image */
-.emergency-img-wrap {
-  border-radius: 20px;
-  overflow: hidden;
-  box-shadow: 0 16px 48px rgba(0,0,0,0.15);
-  margin-bottom: 20px;
-}
+.emergency-img-wrap { border-radius: 20px; overflow: hidden; box-shadow: 0 16px 48px rgba(0,0,0,0.15); margin-bottom: 20px; }
 .emergency-img-wrap img { width: 100%; display: block; }
 
 .hotlines-cta-wrap { display: flex; flex-direction: column; gap: 20px; }
 
-.contact-block {
-  background: linear-gradient(135deg, #0d1c3a, #0d2b5a);
-  border-radius: 20px; padding: 32px 28px; color: white;
-  border: 1px solid rgba(200,165,90,0.25);
-}
+.contact-block { background: linear-gradient(135deg, #0d1c3a, #0d2b5a); border-radius: 20px; padding: 32px 28px; color: white; border: 1px solid rgba(200,165,90,0.25); }
 .contact-block h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
 .contact-block p { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.6; font-weight: 500; }
 .contact-detail { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.8); font-weight: 600; }
@@ -482,17 +369,8 @@ nav {
   border-top: 3px solid #a5d6a7;
   border-bottom: 3px solid #a5d6a7;
 }
-.menro-section-inner {
-  max-width: 1200px; margin: 0 auto;
-  display: grid; grid-template-columns: 1fr 2fr; gap: 60px; align-items: start;
-}
-.menro-head-photo {
-  width: 160px; height: 160px;
-  border-radius: 50%; object-fit: cover; object-position: top;
-  border: 4px solid white;
-  box-shadow: 0 12px 36px rgba(0,100,0,0.2);
-  display: block; margin: 0 auto 14px;
-}
+.menro-section-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 2fr; gap: 60px; align-items: start; }
+.menro-head-photo { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; object-position: top; border: 4px solid white; box-shadow: 0 12px 36px rgba(0,100,0,0.2); display: block; margin: 0 auto 14px; }
 .menro-head-name { font-size: 16px; font-weight: 800; color: var(--text); text-align: center; margin-bottom: 4px; }
 .menro-head-pos { font-size: 12px; color: #2e7d32; font-weight: 700; text-align: center; letter-spacing: 0.5px; }
 .menro-content-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
@@ -511,10 +389,7 @@ nav {
 .menro-staff-pill .pill-role { font-size: 10px; color: #2e7d32; font-weight: 600; }
 
 /* ======== CTA ======== */
-.cta-section {
-  background: linear-gradient(135deg, #0d1c3a 0%, #0d47a1 60%, #1a73e8 100%);
-  padding: 96px 40px; text-align: center; position: relative; overflow: hidden;
-}
+.cta-section { background: linear-gradient(135deg, #0d1c3a 0%, #0d47a1 60%, #1a73e8 100%); padding: 96px 40px; text-align: center; position: relative; overflow: hidden; }
 .cta-section::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(200,165,90,0.08) 0%, transparent 70%); }
 .cta-inner { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
 .cta-section .section-eyebrow { justify-content: center; color: var(--gold); }
@@ -530,22 +405,9 @@ nav {
 .btn-cta.secondary:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.7); transform: translateY(-2px); }
 
 /* ======== FOOTER ======== */
-footer {
-  background: #060e1c;
-  color: rgba(255,255,255,0.7);
-  padding: 64px 40px 32px;
-  border-top: 3px solid rgba(200,165,90,0.3);
-}
-
+footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 32px; border-top: 3px solid rgba(200,165,90,0.3); }
 .footer-inner { max-width: 1200px; margin: 0 auto; }
-
-.footer-grid {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 48px;
-  padding-bottom: 48px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,0.08); }
 
 .footer-logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .footer-logo { width: 48px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(200,165,90,0.3)); }
@@ -586,6 +448,7 @@ footer {
   .hero-title { font-size: 38px; }
   .hero-subtitle { margin: 0 auto 32px; }
   .hero-actions { justify-content: center; }
+  .apk-note { margin-left: auto; margin-right: auto; }
   .hero-stats { justify-content: center; }
   .hero-visual { display: none; }
   .section { padding: 64px 24px; }
@@ -664,15 +527,22 @@ footer {
       </h1>
 
       <p class="hero-subtitle">
-        The Barangay Integrated Monitoring and Administrative Platform connects residents, 
+        The Barangay Integrated Monitoring and Administrative Platform connects residents,
         barangay officials, and local government for faster, smarter community service delivery.
       </p>
 
       <div class="hero-actions">
+        <!-- Replace the href if your APK lives somewhere else -->
+        <a href="downloads/BiMAP.apk" download class="btn-hero btn-apk">
+          <i class="fa-brands fa-android"></i> Download for Android
+        </a>
         <a href="#about" class="btn-hero secondary">
           <i class="fa-solid fa-circle-info"></i> Learn More
         </a>
       </div>
+      <p class="apk-note">
+        Android only. If asked, allow “Install unknown apps” for your browser to finish installing.
+      </p>
 
       <div class="hero-stats">
         <div class="hero-stat">
@@ -694,9 +564,9 @@ footer {
     <div class="hero-visual">
       <div class="hero-glow-ring"></div>
       <div class="mayor-card">
-        <img 
-          src="https://malita.gov.ph/wp-content/uploads/2026/01/mayor-300x296.jpg" 
-          alt="Hon. Mayor Benjamin P. Bautista Jr." 
+        <img
+          src="https://malita.gov.ph/wp-content/uploads/2026/01/mayor-300x296.jpg"
+          alt="Hon. Mayor Benjamin P. Bautista Jr."
           class="mayor-photo"
           onerror="this.src='https://malita.gov.ph/wp-content/uploads/2023/01/official_seal-min.png'; this.style.borderRadius='50%';"
         >
@@ -715,9 +585,9 @@ footer {
 <div class="lgu-banner">
   <div class="lgu-banner-inner">
     <div class="lgu-logo-wrap">
-      <img 
-        src="https://malita.gov.ph/wp-content/uploads/2023/01/official_seal-min.png" 
-        alt="LGU Malita Seal" 
+      <img
+        src="https://malita.gov.ph/wp-content/uploads/2023/01/official_seal-min.png"
+        alt="LGU Malita Seal"
         class="lgu-seal-img"
         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
       >
@@ -741,8 +611,8 @@ footer {
     <div class="about-grid">
       <div class="about-image-wrap fade-up">
         <div class="about-img-card">
-          <img 
-            src="https://malita.gov.ph/wp-content/uploads/2022/12/gaginaway.jpg" 
+          <img
+            src="https://malita.gov.ph/wp-content/uploads/2022/12/gaginaway.jpg"
             alt="Gaginaway Festival — Malita, Davao Occidental"
             onerror="this.src='https://malita.gov.ph/wp-content/uploads/2023/11/406213301_310320175226464_4976625529918898121_n-300x225.jpg';"
           >
@@ -761,9 +631,9 @@ footer {
         <div class="section-eyebrow">About Malita</div>
         <h2 class="section-title">A Thriving Community in Davao Occidental</h2>
         <p class="section-desc">
-          Malita is the capital and first-class municipality of Davao Occidental, Philippines, 
-          known for its rich cultural heritage, diverse indigenous communities, and vibrant 
-          festivals. The municipality is celebrated for its arts, heritage, and four major 
+          Malita is the capital and first-class municipality of Davao Occidental, Philippines,
+          known for its rich cultural heritage, diverse indigenous communities, and vibrant
+          festivals. The municipality is celebrated for its arts, heritage, and four major
           indigenous cultural communities — Tagakaulo, Blaan, Muslim, and Manobo groups.
         </p>
 
@@ -771,7 +641,7 @@ footer {
           <li>
             <div class="icon"><i class="fa-solid fa-location-dot"></i></div>
             <div>
-              <strong>Location & Classification</strong>
+              <strong>Location &amp; Classification</strong>
               1st class municipality and capital of Davao Occidental province. Home to diverse indigenous peoples and rich cultural arts.
             </div>
           </li>
@@ -785,14 +655,14 @@ footer {
           <li>
             <div class="icon"><i class="fa-solid fa-seedling"></i></div>
             <div>
-              <strong>Agriculture & Livelihood</strong>
+              <strong>Agriculture &amp; Livelihood</strong>
               Active programs through the Municipal Agriculturist's Office (0975 212 6926), including the National Soil Health Program (NSHP) for science-based farming.
             </div>
           </li>
           <li>
             <div class="icon"><i class="fa-solid fa-leaf"></i></div>
             <div>
-              <strong>Environment & Natural Resources (MENRO)</strong>
+              <strong>Environment &amp; Natural Resources (MENRO)</strong>
               The MENRO is mandated under RA 7160 to conserve, preserve, and protect the environment and natural resources of the Municipality. Led by Roberto A. Daligdig, the office promotes ecological balance and environmental protection through community education and sustainable resource management. Contact: <a href="mailto:menro@malita.gov.ph" style="color:var(--blue);">menro@malita.gov.ph</a>
             </div>
           </li>
@@ -807,7 +677,7 @@ footer {
 <div class="mayor-section">
   <div class="mayor-section-inner">
     <div class="mayor-photo-wrap fade-up">
-      <img 
+      <img
         src="https://malita.gov.ph/wp-content/uploads/2026/01/mayor-300x296.jpg"
         alt="Hon. Mayor Benjamin P. Bautista Jr."
         class="mayor-full-photo"
@@ -819,10 +689,10 @@ footer {
       <div class="mayor-name">Hon. Benjamin P. Bautista Jr.</div>
       <div class="mayor-pos">Municipal Mayor · Malita, Davao Occidental</div>
       <p class="mayor-desc">
-        The Municipality of Malita is committed to delivering responsive, transparent, and 
-        people-centered governance. Through BiMAP, we bring barangay services closer to every 
-        resident enabling faster complaint resolution, real-time community updates, and 
-        improved coordination across all our barangays. Together, we build a stronger and more 
+        The Municipality of Malita is committed to delivering responsive, transparent, and
+        people-centered governance. Through BiMAP, we bring barangay services closer to every
+        resident enabling faster complaint resolution, real-time community updates, and
+        improved coordination across all our barangays. Together, we build a stronger and more
         connected Malita.
       </p>
     </div>
@@ -884,9 +754,9 @@ footer {
       <div class="menro-eyebrow">LGU Malita Office Spotlight</div>
       <div class="menro-content-title">Municipal Environment &amp; Natural Resources Office (MENRO)</div>
       <p style="font-size:14.5px;color:var(--muted);line-height:1.7;font-weight:500;">
-        The MENRO takes charge of all environment and natural resource functions under 
-        <strong>Section 17 of Republic Act 7160</strong> (Local Government Code of 1991), 
-        serving as Malita's frontline office for environmental conservation, ecological 
+        The MENRO takes charge of all environment and natural resource functions under
+        <strong>Section 17 of Republic Act 7160</strong> (Local Government Code of 1991),
+        serving as Malita's frontline office for environmental conservation, ecological
         protection, and sustainable community development.
       </p>
 
@@ -894,7 +764,7 @@ footer {
         <div class="menro-vm-card">
           <h4>🌿 Vision</h4>
           <p>
-            To have a clean and safe environment and be the model contributor in protecting 
+            To have a clean and safe environment and be the model contributor in protecting
             the environment and natural resources of the municipality.
           </p>
         </div>
@@ -909,7 +779,6 @@ footer {
       </div>
 
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:22px;align-items:center;">
-        <!-- FIXED: old 2022 PDF links returned 404. Now point to the LGU's live pages. -->
         <a href="https://malita.gov.ph/documents/citizens-charter/" target="_blank" rel="noopener" class="btn-hero primary" style="font-size:13px;padding:10px 20px;">
           <i class="fa-solid fa-file-pdf"></i> Citizens Charter
         </a>
@@ -986,7 +855,7 @@ footer {
       </div>
       <div class="service-card fade-up">
         <div class="service-icon-wrap"><i class="fa-solid fa-heart-pulse"></i></div>
-        <div class="service-title">Health & Welfare</div>
+        <div class="service-title">Health &amp; Welfare</div>
         <div class="service-desc">Medical services and social welfare programs from the Municipal Health Office and MSWDO.</div>
         <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> MSWDO: 0946 252 4476</div>
       </div>
@@ -998,7 +867,7 @@ footer {
       </div>
       <div class="service-card fade-up">
         <div class="service-icon-wrap"><i class="fa-solid fa-shield-halved"></i></div>
-        <div class="service-title">Peace & Order / DRRM</div>
+        <div class="service-title">Peace &amp; Order / DRRM</div>
         <div class="service-desc">Community safety, disaster risk reduction managed by the MDRRMO.</div>
         <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> 0946 635 3208</div>
       </div>
@@ -1014,7 +883,6 @@ footer {
         <div class="service-desc">Infrastructure, public works, and construction permits through the Municipal Engineer's Office.</div>
         <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> 0917 136 6021</div>
       </div>
-      <!-- UPDATED: MENRO card with accurate info -->
       <div class="service-card fade-up">
         <div class="service-icon-wrap"><i class="fa-solid fa-leaf"></i></div>
         <div class="service-title">Environment &amp; Natural Resources (MENRO)</div>
@@ -1024,7 +892,7 @@ footer {
       </div>
       <div class="service-card fade-up">
         <div class="service-icon-wrap"><i class="fa-solid fa-calculator"></i></div>
-        <div class="service-title">Treasury & Budget</div>
+        <div class="service-title">Treasury &amp; Budget</div>
         <div class="service-desc">Tax collection, financial services, and budget administration from the Municipal Treasurer's Office.</div>
         <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> 0946 920 6895</div>
       </div>
@@ -1035,14 +903,14 @@ footer {
 <!-- ===== NEWS & ANNOUNCEMENTS ===== -->
 <section class="section news-section" id="news">
   <div class="section-inner">
-    <div class="section-eyebrow fade-up">News & Announcements</div>
+    <div class="section-eyebrow fade-up">News &amp; Announcements</div>
     <h2 class="section-title fade-up">Latest from LGU Malita</h2>
     <p class="section-desc fade-up">Stay up to date with official news, government programs, and community events from the Municipality of Malita.</p>
 
     <div class="news-grid fade-up">
       <div class="news-featured">
         <div class="news-featured-img">
-          <img 
+          <img
             src="https://malita.gov.ph/wp-content/uploads/2023/11/406213301_310320175226464_4976625529918898121_n-300x225.jpg"
             alt="16th Gaginaway Festival"
             onerror="this.parentElement.style.background='linear-gradient(135deg,#0d47a1,#1a73e8)'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.style.fontSize='64px'; this.outerHTML='📢';"
@@ -1052,9 +920,9 @@ footer {
           <span class="news-tag">Agriculture</span>
           <div class="news-title">Mobile Soil Laboratory (MSL) Exit Conference in Davao Occidental</div>
           <div class="news-excerpt">
-            The successful conduct of the MSL Exit Conference marks a meaningful step forward in strengthening 
-            soil health management and science-based agriculture in our province. Updated soil analysis results 
-            and soil health maps were formally turned over to LGUs, agricultural technicians, and farmers through 
+            The successful conduct of the MSL Exit Conference marks a meaningful step forward in strengthening
+            soil health management and science-based agriculture in our province. Updated soil analysis results
+            and soil health maps were formally turned over to LGUs, agricultural technicians, and farmers through
             the National Soil Health Program (NSHP).
           </div>
           <div class="news-meta">
@@ -1128,9 +996,9 @@ footer {
     <div class="hotlines-header">
       <div>
         <div class="section-eyebrow fade-up">Emergency Contacts</div>
-        <h2 class="section-title fade-up">Emergency & Office Hotlines</h2>
+        <h2 class="section-title fade-up">Emergency &amp; Office Hotlines</h2>
         <p class="section-desc fade-up">
-          In case of emergency, contact the appropriate Malita LGU offices immediately. 
+          In case of emergency, contact the appropriate Malita LGU offices immediately.
           BiMAP also lets you report incidents directly from your phone.
         </p>
 
@@ -1177,7 +1045,6 @@ footer {
               <div class="hc-num">0917 136 6021</div>
             </div>
           </div>
-          <!-- UPDATED: MENRO hotline card with accurate info -->
           <div class="hotline-card">
             <div class="hc-icon teal"><i class="fa-solid fa-leaf"></i></div>
             <div class="hc-body">
@@ -1195,9 +1062,8 @@ footer {
       </div>
 
       <div class="hotlines-cta-wrap fade-up">
-        <!-- Real emergency hotline image from the site -->
         <div class="emergency-img-wrap">
-          <img 
+          <img
             src="https://malita.gov.ph/wp-content/uploads/2026/01/emergency_hotline.jpg"
             alt="LGU Malita Emergency Hotline Numbers"
             onerror="this.parentElement.style.display='none';"
@@ -1229,10 +1095,17 @@ footer {
           </div>
         </div>
 
+        <!-- Report via BiMAP + APK download -->
         <div style="background: #f4f7fc; border-radius: 20px; padding: 28px; border: 1.5px solid var(--border); text-align: center;">
           <div style="font-size: 36px; margin-bottom: 12px;">📱</div>
           <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 8px;">Report via BiMAP</div>
           <div style="font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 18px; line-height: 1.6;">Submit community complaints, incidents, or garbage collection feedback directly through the app.</div>
+          <a href="downloads/BiMAP.apk" download class="btn-hero btn-apk" style="font-size:13.5px;padding:12px 24px;">
+            <i class="fa-brands fa-android"></i> Download for Android
+          </a>
+          <p class="apk-note dark">
+            Android only. If asked, allow “Install unknown apps” for your browser to finish installing.
+          </p>
         </div>
       </div>
     </div>
@@ -1249,7 +1122,7 @@ footer {
           <span class="footer-brand-name">BiMAP</span>
         </div>
         <div class="footer-brand-desc">
-          Barangay Integrated Monitoring &amp; Alert Platform — the official digital service platform 
+          Barangay Integrated Monitoring &amp; Administrative Platform — the official digital service platform
           of the Local Government Unit of Malita, Davao Occidental.
         </div>
         <div class="footer-lgu-note">🏛️ Official LGU Malita Platform</div>
@@ -1261,7 +1134,7 @@ footer {
           <li><a href="#about">About Malita</a></li>
           <li><a href="#features">BiMAP Features</a></li>
           <li><a href="#services">LGU Services</a></li>
-          <li><a href="#news">News & Updates</a></li>
+          <li><a href="#news">News &amp; Updates</a></li>
           <li><a href="#hotlines">Emergency Hotlines</a></li>
         </ul>
       </div>
@@ -1269,6 +1142,7 @@ footer {
       <div>
         <div class="footer-col-title">BiMAP Access</div>
         <ul class="footer-links">
+          <li><a href="downloads/BiMAP.apk" download>Download Android App</a></li>
           <li><a href="index.php?login=1">Admin Panel</a></li>
         </ul>
       </div>
@@ -1276,11 +1150,11 @@ footer {
       <div>
         <div class="footer-col-title">LGU Malita</div>
         <ul class="footer-links">
-          <li><a href="https://malita.gov.ph" target="_blank">Official Website</a></li>
-          <li><a href="https://malita.gov.ph/news/" target="_blank">News & Updates</a></li>
-          <li><a href="https://malita.gov.ph/public-announcements/" target="_blank">Announcements</a></li>
-          <li><a href="https://malita.gov.ph/citizens-charter/" target="_blank">Citizen's Charter</a></li>
-          <li><a href="https://malita.gov.ph/directory/municipal-environment-and-natural-resources-office/" target="_blank">MENRO Office</a></li>
+          <li><a href="https://malita.gov.ph" target="_blank" rel="noopener">Official Website</a></li>
+          <li><a href="https://malita.gov.ph/news/" target="_blank" rel="noopener">News &amp; Updates</a></li>
+          <li><a href="https://malita.gov.ph/public-announcements/" target="_blank" rel="noopener">Announcements</a></li>
+          <li><a href="https://malita.gov.ph/citizens-charter/" target="_blank" rel="noopener">Citizen's Charter</a></li>
+          <li><a href="https://malita.gov.ph/directory/municipal-environment-and-natural-resources-office/" target="_blank" rel="noopener">MENRO Office</a></li>
           <li><a href="https://davaooccidental.gov.ph" target="_blank" rel="noopener">Province of Davao Occidental</a></li>
           <!-- To add the official Facebook page: open the Facebook link on malita.gov.ph,
                copy its URL, paste it below, then remove these comment markers.
@@ -1292,7 +1166,7 @@ footer {
 
     <div class="footer-bottom">
       <div class="footer-copy">
-        © 2026 BiMAP — Barangay Integrated Monitoring & Alert Platform. Municipality of Malita, Davao Occidental. All rights reserved.
+        © 2026 BiMAP — Barangay Integrated Monitoring &amp; Administrative Platform. Municipality of Malita, Davao Occidental. All rights reserved.
       </div>
       <div class="footer-gov">
         <span>🇵🇭</span> Republic of the Philippines &nbsp;|&nbsp; <span>malita.gov.ph</span>
