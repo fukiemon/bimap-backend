@@ -102,7 +102,7 @@ nav {
 .hero-inner {
   position: relative; z-index: 2;
   max-width: 1200px; margin: 0 auto;
-  padding: 100px 40px 80px;
+  padding: 100px 40px 64px;
   display: grid; grid-template-columns: 1fr 1fr;
   gap: 60px; align-items: center;
 }
@@ -229,7 +229,7 @@ nav {
 .lgu-tagline { font-size: 15px; color: rgba(255,255,255,0.8); font-weight: 600; font-style: italic; max-width: 380px; text-align: center; }
 
 /* ======== SECTIONS ======== */
-.section { padding: 96px 40px; }
+.section { padding: 72px 40px; }
 .section-inner { max-width: 1200px; margin: 0 auto; }
 
 .section-eyebrow {
@@ -237,11 +237,11 @@ nav {
   text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
 }
 .section-eyebrow::before { content: ''; display: block; width: 28px; height: 2px; background: var(--blue); border-radius: 2px; }
-.section-title { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 800; color: var(--text); line-height: 1.15; margin-bottom: 16px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 800; color: var(--text); line-height: 1.15; margin-bottom: 12px; }
 .section-desc { font-size: 16.5px; color: var(--muted); line-height: 1.75; max-width: 620px; font-weight: 500; }
 
 /* About section */
-.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
 .about-image-wrap { position: relative; }
 
 .about-img-card { border-radius: 24px; overflow: hidden; aspect-ratio: 4/3; position: relative; box-shadow: 0 20px 60px rgba(13,71,161,0.3); }
@@ -269,7 +269,7 @@ nav {
 .about-info-list li strong { color: var(--text); display: block; font-weight: 700; font-size: 14px; margin-bottom: 2px; }
 
 /* ======== MAYOR SECTION ======== */
-.mayor-section { background: var(--off-white); padding: 64px 40px; }
+.mayor-section { background: var(--off-white); padding: 48px 40px; }
 .mayor-section-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; gap: 60px; }
 .mayor-photo-wrap { flex-shrink: 0; text-align: center; }
 .mayor-full-photo {
@@ -285,7 +285,7 @@ nav {
 
 /* ======== APP SCREENSHOTS ======== */
 .app-section { background: var(--off-white); }
-.phone-row { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-top: 48px; }
+.phone-row { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-top: 36px; }
 .phone-item { text-align: center; }
 .phone-frame { width: 230px; border: 8px solid #0d1c3a; border-radius: 34px; overflow: hidden; background: #0d1c3a; box-shadow: 0 20px 50px rgba(13,71,161,0.25); }
 .phone-frame img { width: 100%; display: block; }
@@ -293,7 +293,7 @@ nav {
 
 /* ======== FEATURES ======== */
 .features-section { background: var(--off-white); }
-.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
 
 .feature-card { background: white; border-radius: 20px; padding: 32px 28px; border: 1.5px solid var(--border); transition: all 0.3s ease; position: relative; overflow: hidden; }
 .feature-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--blue), #1a73e8); opacity: 0; transition: opacity 0.3s; }
@@ -305,7 +305,7 @@ nav {
 .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.7; font-weight: 500; }
 
 /* ======== SERVICES ======== */
-.services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 48px; }
+.services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 36px; }
 .service-card { background: white; border-radius: 18px; padding: 28px 22px; text-align: center; border: 1.5px solid var(--border); transition: all 0.3s; cursor: default; }
 .service-card:hover { border-color: var(--blue); box-shadow: 0 10px 32px rgba(26,115,232,0.12); transform: translateY(-4px); }
 .service-icon-wrap { width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, #1a73e8, #0d47a1); display: flex; align-items: center; justify-content: center; font-size: 26px; color: white; margin: 0 auto 16px; }
@@ -315,7 +315,7 @@ nav {
 
 /* ======== NEWS ======== */
 .news-section { background: var(--off-white); }
-.news-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; margin-top: 48px; }
+.news-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; margin-top: 36px; }
 
 .news-featured { background: white; border-radius: 20px; overflow: hidden; border: 1.5px solid var(--border); transition: all 0.3s; }
 .news-featured:hover { box-shadow: 0 16px 48px rgba(0,0,0,0.1); transform: translateY(-3px); }
@@ -337,8 +337,8 @@ nav {
 .news-item-date { font-size: 12px; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 5px; }
 
 /* ======== GALLERY STRIP ======== */
-.gallery-section { padding: 80px 40px; }
-.gallery-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 48px; }
+.gallery-section { padding: 64px 40px; }
+.gallery-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 36px; }
 
 .gallery-item { border-radius: 16px; overflow: hidden; aspect-ratio: 4/3; position: relative; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.1); transition: all 0.3s; }
 .gallery-item:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.18); }
@@ -352,7 +352,7 @@ nav {
 .gallery-label { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(13,28,58,0.9) 0%, transparent 100%); padding: 20px 14px 12px; color: white; font-size: 11.5px; font-weight: 700; }
 
 /* ======== HOTLINES ======== */
-.hotlines-header { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+.hotlines-header { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
 .hotlines-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
 
 .hotline-card { background: white; border-radius: 16px; padding: 22px 20px; border: 1.5px solid var(--border); display: flex; align-items: center; gap: 16px; transition: all 0.25s; }
@@ -384,7 +384,7 @@ nav {
 /* ======== MENRO SPOTLIGHT ======== */
 .menro-section {
   background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
-  padding: 64px 40px;
+  padding: 48px 40px;
   border-top: 3px solid #a5d6a7;
   border-bottom: 3px solid #a5d6a7;
 }
@@ -408,9 +408,9 @@ nav {
 .menro-staff-pill .pill-role { font-size: 10px; color: #2e7d32; font-weight: 600; }
 
 /* ======== FOOTER ======== */
-footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 32px; border-top: 3px solid rgba(200,165,90,0.3); }
+footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 28px; border-top: 3px solid rgba(200,165,90,0.3); }
 .footer-inner { max-width: 1200px; margin: 0 auto; }
-.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; padding-bottom: 36px; border-bottom: 1px solid rgba(255,255,255,0.08); }
 
 .footer-logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .footer-logo { width: 48px; object-fit: contain; filter: drop-shadow(0 2px 8px rgba(200,165,90,0.3)); }
@@ -454,7 +454,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
   .apk-note { margin-left: auto; margin-right: auto; }
   .hero-stats { justify-content: center; }
   .hero-visual { display: none; }
-  .section { padding: 64px 24px; }
+  .section { padding: 48px 20px; }
   .section-title { font-size: 30px; }
   .about-grid { grid-template-columns: 1fr; gap: 40px; }
   .hotlines-header { grid-template-columns: 1fr; gap: 40px; }
@@ -467,10 +467,10 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
   .lgu-divider { display: none; }
   .lgu-banner-inner { flex-direction: column; text-align: center; }
   .footer-grid { grid-template-columns: 1fr; gap: 32px; }
-  footer { padding: 48px 24px 28px; }
+  footer { padding: 40px 20px 24px; }
   .cta-section { padding: 64px 24px; }
   .mayor-section-inner { flex-direction: column; gap: 28px; text-align: center; }
-  .menro-section { padding: 48px 24px; }
+  .menro-section { padding: 40px 20px; }
   .menro-visionmission { grid-template-columns: 1fr; }
 }
 
@@ -1084,6 +1084,21 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
           <strong style="color:var(--text);">National Emergency Hotline: 911.</strong>
           Office numbers as of December 2026. Please confirm with the LGU if a line does not connect.
         </p>
+
+        <div class="fade-up" style="margin-top:28px;">
+        <!-- Report via BiMAP + APK download -->
+        <div style="background: #f4f7fc; border-radius: 20px; padding: 28px; border: 1.5px solid var(--border); text-align: center;">
+          <div style="font-size: 36px; margin-bottom: 12px;">📱</div>
+          <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 8px;">Report via BiMAP</div>
+          <div style="font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 18px; line-height: 1.6;">Submit community complaints, incidents, or garbage collection feedback directly through the app.</div>
+          <a href="https://github.com/fukiemon/bimap-backend/releases/latest/download/BiMAP.apk" rel="noopener" class="btn-hero btn-apk on-light" style="font-size:13.5px;padding:12px 24px;">
+            <i class="fa-brands fa-android"></i> Download for Android
+          </a>
+          <p class="apk-note dark">
+            Android only · about 55 MB. If asked, allow “Install unknown apps” for your browser to finish installing.
+          </p>
+        </div>
+        </div>
       </div>
 
       <div class="hotlines-cta-wrap fade-up">
@@ -1120,18 +1135,6 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
           </div>
         </div>
 
-        <!-- Report via BiMAP + APK download -->
-        <div style="background: #f4f7fc; border-radius: 20px; padding: 28px; border: 1.5px solid var(--border); text-align: center;">
-          <div style="font-size: 36px; margin-bottom: 12px;">📱</div>
-          <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 8px;">Report via BiMAP</div>
-          <div style="font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 18px; line-height: 1.6;">Submit community complaints, incidents, or garbage collection feedback directly through the app.</div>
-          <a href="https://github.com/fukiemon/bimap-backend/releases/latest/download/BiMAP.apk" rel="noopener" class="btn-hero btn-apk on-light" style="font-size:13.5px;padding:12px 24px;">
-            <i class="fa-brands fa-android"></i> Download for Android
-          </a>
-          <p class="apk-note dark">
-            Android only · about 55 MB. If asked, allow “Install unknown apps” for your browser to finish installing.
-          </p>
-        </div>
       </div>
     </div>
   </div>
