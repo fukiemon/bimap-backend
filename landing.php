@@ -1186,6 +1186,10 @@ footer {
             </div>
           </div>
         </div>
+        <p style="margin-top:16px;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.6;">
+          <strong style="color:var(--text);">National Emergency Hotline: 911.</strong>
+          Office numbers as of December 2026. Please confirm with the LGU if a line does not connect.
+        </p>
       </div>
 
       <div class="hotlines-cta-wrap fade-up">
@@ -1275,6 +1279,11 @@ footer {
           <li><a href="https://malita.gov.ph/public-announcements/" target="_blank">Announcements</a></li>
           <li><a href="https://malita.gov.ph/citizens-charter/" target="_blank">Citizen's Charter</a></li>
           <li><a href="https://malita.gov.ph/directory/municipal-environment-and-natural-resources-office/" target="_blank">MENRO Office</a></li>
+          <li><a href="https://davaooccidental.gov.ph" target="_blank" rel="noopener">Province of Davao Occidental</a></li>
+          <!-- To add the official Facebook page: open the Facebook link on malita.gov.ph,
+               copy its URL, paste it below, then remove these comment markers.
+          <li><a href="PASTE_OFFICIAL_MALITA_FACEBOOK_URL_HERE" target="_blank" rel="noopener">Facebook: Municipality of Malita</a></li>
+          -->
         </ul>
       </div>
     </div>
