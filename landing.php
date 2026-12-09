@@ -123,13 +123,13 @@ nav {
 .btn-hero.secondary { background: rgba(255,255,255,0.1); color: white; border: 1.5px solid rgba(255,255,255,0.3); backdrop-filter: blur(8px); }
 .btn-hero.secondary:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.5); transform: translateY(-2px); }
 
-/* APK download button */
+/* APK download button (gold, matches the Malita seal and the blue theme) */
 .btn-apk {
-  background: linear-gradient(135deg, #3ddc84, #1b9e55);
-  color: #06210f; border: none;
-  box-shadow: 0 8px 24px rgba(61,220,132,0.35);
+  background: linear-gradient(135deg, #e8c97a, #c8a55a);
+  color: #0d1c3a; border: none;
+  box-shadow: 0 8px 24px rgba(200,165,90,0.35);
 }
-.btn-apk:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(61,220,132,0.5); }
+.btn-apk:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(200,165,90,0.5); background: linear-gradient(135deg, #f0d48c, #d4b068); }
 .apk-note { font-size: 12px; color: rgba(255,255,255,0.55); font-weight: 600; margin-top: 12px; line-height: 1.5; max-width: 420px; }
 .apk-note.dark { color: var(--muted); max-width: 100%; margin-top: 12px; }
 
@@ -532,8 +532,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
       </p>
 
       <div class="hero-actions">
-        <!-- Replace the href if your APK lives somewhere else -->
-        <a href="downloads/BiMAP.apk" download class="btn-hero btn-apk">
+        <a href="https://github.com/fukiemon/bimap-backend/releases/download/v1.0/BiMAP.apk" rel="noopener" class="btn-hero btn-apk">
           <i class="fa-brands fa-android"></i> Download for Android
         </a>
         <a href="#about" class="btn-hero secondary">
@@ -1100,7 +1099,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
           <div style="font-size: 36px; margin-bottom: 12px;">📱</div>
           <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 8px;">Report via BiMAP</div>
           <div style="font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 18px; line-height: 1.6;">Submit community complaints, incidents, or garbage collection feedback directly through the app.</div>
-          <a href="downloads/BiMAP.apk" download class="btn-hero btn-apk" style="font-size:13.5px;padding:12px 24px;">
+          <a href="https://github.com/fukiemon/bimap-backend/releases/download/v1.0/BiMAP.apk" rel="noopener" class="btn-hero btn-apk" style="font-size:13.5px;padding:12px 24px;">
             <i class="fa-brands fa-android"></i> Download for Android
           </a>
           <p class="apk-note dark">
@@ -1142,7 +1141,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
       <div>
         <div class="footer-col-title">BiMAP Access</div>
         <ul class="footer-links">
-          <li><a href="downloads/BiMAP.apk" download>Download Android App</a></li>
+          <li><a href="https://github.com/fukiemon/bimap-backend/releases/download/v1.0/BiMAP.apk" rel="noopener">Download Android App</a></li>
           <li><a href="index.php?login=1">Admin Panel</a></li>
         </ul>
       </div>
