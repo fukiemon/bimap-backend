@@ -435,7 +435,7 @@ nav {
 }
 
 /* ======== HOTLINES ======== */
-.hotlines-header { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+.hotlines-header { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
 
 .hotlines-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
 
@@ -1139,16 +1139,18 @@ footer {
             <div class="hc-icon red"><i class="fa-solid fa-fire"></i></div>
             <div class="hc-body">
               <div class="hc-label">Emergency</div>
-              <div class="hc-name">Bureau of Fire</div>
-              <div class="hc-num">164 / Local BFP</div>
+              <div class="hc-name">BFP Malita Sub-Station</div>
+              <div class="hc-num">0995-172-7950</div>
+              <div class="hc-num">0929-255-4690</div>
             </div>
           </div>
           <div class="hotline-card">
             <div class="hc-icon blue"><i class="fa-solid fa-shield-halved"></i></div>
             <div class="hc-body">
               <div class="hc-label">Security</div>
-              <div class="hc-name">Philippine National Police</div>
-              <div class="hc-num">166 / Local PNP</div>
+              <div class="hc-name">Malita Police Station</div>
+              <div class="hc-num">0956-365-0217</div>
+              <div class="hc-num">0919-787-3986</div>
             </div>
           </div>
           <div class="hotline-card">
