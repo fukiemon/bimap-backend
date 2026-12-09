@@ -1093,7 +1093,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
         <div class="fade-up" style="margin-top:28px;">
         <!-- Report via BiMAP + APK download -->
         <div style="background: #f4f7fc; border-radius: 20px; padding: 28px; border: 1.5px solid var(--border); text-align: center;">
-          <img src="assets/logo.png" alt="BiMAP logo" style="width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 12px;" onerror="this.style.display='none';">
+          <img src="assets/logo.png" alt="BiMAP logo" style="width:96px;height:96px;object-fit:contain;display:block;margin:0 auto 14px;" onerror="this.style.display='none';">
           <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 8px;">Report via BiMAP</div>
           <div style="font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 18px; line-height: 1.6;">Submit community complaints, incidents, or garbage collection feedback directly through the app.</div>
           <a href="https://github.com/fukiemon/bimap-backend/releases/latest/download/BiMAP.apk" rel="noopener" class="btn-hero btn-apk on-light" style="font-size:13.5px;padding:12px 24px;">
