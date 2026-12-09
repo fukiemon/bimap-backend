@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BiMAP — Barangay Integrated Monitoring and Administrative Platform | Malita, Davao Occidental</title>
+<meta name="description" content="BiMAP is the Barangay Integrated Monitoring and Administrative Platform for Malita, Davao Occidental. Report complaints, track garbage collection trucks in real time, and get LGU announcements.">
+<meta name="theme-color" content="#0d1c3a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BiMAP — Barangay Integrated Monitoring and Administrative Platform">
+<meta property="og:description" content="Report complaints, track garbage trucks live, and get LGU announcements in Malita, Davao Occidental.">
+<meta property="og:url" content="https://bimap-backend.onrender.com/">
+<meta property="og:image" content="https://malita.gov.ph/wp-content/uploads/2023/01/official_seal-min.png">
+<meta name="twitter:card" content="summary">
+<noscript><style>.fade-up { opacity: 1; transform: none; }</style></noscript>
 <link rel="icon" type="image/png" href="/assets/Malita_logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -274,6 +283,14 @@ nav {
 .mayor-pos { font-size: 15px; font-weight: 700; color: var(--gold); margin-bottom: 14px; }
 .mayor-desc { font-size: 15px; color: var(--muted); line-height: 1.75; max-width: 560px; }
 
+/* ======== APP SCREENSHOTS ======== */
+.app-section { background: var(--off-white); }
+.phone-row { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-top: 48px; }
+.phone-item { text-align: center; }
+.phone-frame { width: 230px; border: 8px solid #0d1c3a; border-radius: 34px; overflow: hidden; background: #0d1c3a; box-shadow: 0 20px 50px rgba(13,71,161,0.25); }
+.phone-frame img { width: 100%; display: block; }
+.phone-item figcaption { margin-top: 16px; font-size: 14px; font-weight: 700; color: var(--text); }
+
 /* ======== FEATURES ======== */
 .features-section { background: var(--off-white); }
 .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
@@ -389,22 +406,6 @@ nav {
 .menro-staff-pill img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 2px solid #a5d6a7; }
 .menro-staff-pill span { display: flex; flex-direction: column; }
 .menro-staff-pill .pill-role { font-size: 10px; color: #2e7d32; font-weight: 600; }
-
-/* ======== CTA ======== */
-.cta-section { background: linear-gradient(135deg, #0d1c3a 0%, #0d47a1 60%, #1a73e8 100%); padding: 96px 40px; text-align: center; position: relative; overflow: hidden; }
-.cta-section::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(200,165,90,0.08) 0%, transparent 70%); }
-.cta-inner { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
-.cta-section .section-eyebrow { justify-content: center; color: var(--gold); }
-.cta-section .section-eyebrow::before { background: var(--gold); }
-.cta-section .section-title { color: white; }
-.cta-section .section-desc { color: rgba(255,255,255,0.7); max-width: 100%; margin: 0 auto 40px; }
-
-.cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-.btn-cta { padding: 15px 34px; border-radius: 10px; font-size: 15.5px; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; cursor: pointer; transition: all 0.25s; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
-.btn-cta.primary { background: white; color: var(--blue-dark); border: none; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
-.btn-cta.primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(0,0,0,0.3); }
-.btn-cta.secondary { background: transparent; color: white; border: 2px solid rgba(255,255,255,0.4); }
-.btn-cta.secondary:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.7); transform: translateY(-2px); }
 
 /* ======== FOOTER ======== */
 footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 32px; border-top: 3px solid rgba(200,165,90,0.3); }
@@ -534,7 +535,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
       </p>
 
       <div class="hero-actions">
-        <a href="https://github.com/fukiemon/bimap-backend/releases/download/v1.0/BiMAP.apk" rel="noopener" class="btn-hero btn-apk">
+        <a href="https://github.com/fukiemon/bimap-backend/releases/latest/download/BiMAP.apk" rel="noopener" class="btn-hero btn-apk">
           <i class="fa-brands fa-android"></i> Download for Android
         </a>
         <a href="#about" class="btn-hero secondary">
@@ -542,7 +543,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
         </a>
       </div>
       <p class="apk-note">
-        Android only. If asked, allow “Install unknown apps” for your browser to finish installing.
+        Android only · about 55 MB. If asked, allow “Install unknown apps” for your browser to finish installing.
       </p>
 
       <div class="hero-stats">
@@ -605,6 +606,29 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
     </div>
   </div>
 </div>
+
+<!-- ===== APP SCREENSHOTS (hidden automatically until the images exist in assets/screenshots/) ===== -->
+<section class="section app-section" id="app">
+  <div class="section-inner">
+    <div class="section-eyebrow fade-up">The App</div>
+    <h2 class="section-title fade-up">See BiMAP in Action</h2>
+    <p class="section-desc fade-up">Track the garbage truck, report concerns, and get LGU updates right from your phone.</p>
+    <div class="phone-row fade-up">
+      <figure class="phone-item">
+        <div class="phone-frame"><img src="assets/screenshots/resident-home.png" alt="BiMAP resident home screen" loading="lazy" onerror="this.closest('.phone-item').style.display='none';"></div>
+        <figcaption>Resident Home</figcaption>
+      </figure>
+      <figure class="phone-item">
+        <div class="phone-frame"><img src="assets/screenshots/truck-tracking.png" alt="BiMAP live garbage truck tracking" loading="lazy" onerror="this.closest('.phone-item').style.display='none';"></div>
+        <figcaption>Live Truck Tracking</figcaption>
+      </figure>
+      <figure class="phone-item">
+        <div class="phone-frame"><img src="assets/screenshots/driver-home.png" alt="BiMAP driver home screen" loading="lazy" onerror="this.closest('.phone-item').style.display='none';"></div>
+        <figcaption>Driver App</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
 
 <!-- ===== ABOUT MALITA ===== -->
 <section class="section" id="about">
@@ -1101,11 +1125,11 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
           <div style="font-size: 36px; margin-bottom: 12px;">📱</div>
           <div style="font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 8px;">Report via BiMAP</div>
           <div style="font-size: 13px; color: var(--muted); font-weight: 500; margin-bottom: 18px; line-height: 1.6;">Submit community complaints, incidents, or garbage collection feedback directly through the app.</div>
-          <a href="https://github.com/fukiemon/bimap-backend/releases/download/v1.0/BiMAP.apk" rel="noopener" class="btn-hero btn-apk on-light" style="font-size:13.5px;padding:12px 24px;">
+          <a href="https://github.com/fukiemon/bimap-backend/releases/latest/download/BiMAP.apk" rel="noopener" class="btn-hero btn-apk on-light" style="font-size:13.5px;padding:12px 24px;">
             <i class="fa-brands fa-android"></i> Download for Android
           </a>
           <p class="apk-note dark">
-            Android only. If asked, allow “Install unknown apps” for your browser to finish installing.
+            Android only · about 55 MB. If asked, allow “Install unknown apps” for your browser to finish installing.
           </p>
         </div>
       </div>
@@ -1143,7 +1167,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 64px 40px 3
       <div>
         <div class="footer-col-title">BiMAP Access</div>
         <ul class="footer-links">
-          <li><a href="https://github.com/fukiemon/bimap-backend/releases/download/v1.0/BiMAP.apk" rel="noopener">Download Android App</a></li>
+          <li><a href="https://github.com/fukiemon/bimap-backend/releases/latest/download/BiMAP.apk" rel="noopener">Download Android App</a></li>
           <li><a href="index.php?login=1">Admin Panel</a></li>
         </ul>
       </div>
@@ -1203,6 +1227,17 @@ mobileBtn.addEventListener('click', () => {
   } else {
     links.style.cssText = 'display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:rgba(13,28,58,0.98);padding:20px 24px;gap:16px;z-index:999;';
   }
+});
+
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => { document.querySelector('.nav-links').style.cssText = ''; });
+});
+
+window.addEventListener('load', () => {
+  const appSection = document.getElementById('app');
+  if (!appSection) return;
+  const anyShown = Array.from(appSection.querySelectorAll('.phone-item')).some(i => i.style.display !== 'none');
+  if (!anyShown) appSection.style.display = 'none';
 });
 </script>
 </body>
