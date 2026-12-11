@@ -2,14 +2,17 @@
 // GET /api/get_truck_location.php
 //
 // LOGGED-IN RESIDENT (Authorization: Bearer <token>):
-//   -> trucks of verified drivers that cover THIS resident's barangay
-//      (table driver_barangay, exact match, no text searching).
-// GUEST (no Authorization header): every truck of a verified driver.
+//   -> trucks of verified drivers that cover THIS resident's registered barangay.
+// GUEST (no Authorization header):
+//   -> must send ?barangay=Poblacion (the barangay the guest picked in the app).
+//      Only trucks that cover that barangay are returned. No barangay = no trucks.
+//
+// Matching is exact, on the driver_barangay view (cluster barangays + manual ones).
 //
 // Response: {"success":true,"covered":bool,"trucks":[{truck_id, driver_name,
 //   barangay, latitude, longitude, is_tracking, age_seconds, updated_at}]}
-//   covered = false means NO verified driver is assigned to the resident's
-//   barangay at all (different from "driver exists but is offline").
+//   covered = false means NO verified driver is assigned to that barangay at all
+//   (different from "driver exists but is offline").
 
 require_once __DIR__ . '/../includes/api_helpers.php';
 
@@ -27,8 +30,11 @@ if ($authHeader === '' && function_exists('getallheaders')) {
 }
 $isGuest = trim($authHeader) === '';
 
-$barangay = '';
-if (!$isGuest) {
+if ($isGuest) {
+    // Guest: the barangay they picked in the app.
+    $barangay = trim($_GET['barangay'] ?? '');
+} else {
+    // Resident: the barangay saved on their own account (query string is ignored).
     $auth = require_auth();
     if ($auth['user_type'] !== 'resident') {
         json_error('Only residents can use this endpoint.', 403);
@@ -40,13 +46,23 @@ if (!$isGuest) {
     $stmt->execute();
     $resident = $stmt->get_result()->fetch_assoc();
     $barangay = trim($resident['barangay'] ?? '');
-
-    if ($barangay === '') {
-        json_ok(['covered' => false, 'trucks' => []]);
-    }
 }
 
-$select =
+if ($barangay === '') {
+    json_ok(['covered' => false, 'trucks' => []]);
+}
+
+// Does any verified driver cover this barangay at all?
+$c = $conn->prepare(
+    "SELECT COUNT(*) AS n
+     FROM driver_barangay db JOIN driver d ON d.id = db.driver_id
+     WHERE db.barangay = ? AND d.is_verified = 1"
+);
+$c->bind_param('s', $barangay);
+$c->execute();
+$covered = ((int) ($c->get_result()->fetch_assoc()['n'] ?? 0)) > 0;
+
+$stmt = $conn->prepare(
     "SELECT dl.driver_id,
             d.first_name,
             d.location,
@@ -58,39 +74,16 @@ $select =
             dl.updated_at,
             TIMESTAMPDIFF(SECOND, dl.updated_at, NOW()) AS age_seconds
      FROM driver_location dl
-     JOIN driver d ON d.id = dl.driver_id";
-
-$covered = true;
-
-if ($isGuest) {
-    $rows = $conn->query($select . "
-         WHERE d.is_verified = 1
-           AND TIMESTAMPDIFF(SECOND, dl.updated_at, NOW()) <= " . TRUCK_VISIBLE_SECONDS . "
-         ORDER BY dl.updated_at DESC")
-         ->fetch_all(MYSQLI_ASSOC);
-} else {
-    // Does any verified driver cover this barangay at all?
-    $c = $conn->prepare(
-        "SELECT COUNT(*) AS n
-         FROM driver_barangay db JOIN driver d ON d.id = db.driver_id
-         WHERE db.barangay = ? AND d.is_verified = 1"
-    );
-    $c->bind_param('s', $barangay);
-    $c->execute();
-    $covered = ((int) ($c->get_result()->fetch_assoc()['n'] ?? 0)) > 0;
-
-    $stmt = $conn->prepare(
-        $select . "
-         JOIN driver_barangay db ON db.driver_id = d.id
-         WHERE d.is_verified = 1
-           AND db.barangay = ?
-           AND TIMESTAMPDIFF(SECOND, dl.updated_at, NOW()) <= " . TRUCK_VISIBLE_SECONDS . "
-         ORDER BY dl.updated_at DESC"
-    );
-    $stmt->bind_param('s', $barangay);
-    $stmt->execute();
-    $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-}
+     JOIN driver d ON d.id = dl.driver_id
+     JOIN driver_barangay db ON db.driver_id = d.id
+     WHERE d.is_verified = 1
+       AND db.barangay = ?
+       AND TIMESTAMPDIFF(SECOND, dl.updated_at, NOW()) <= " . TRUCK_VISIBLE_SECONDS . "
+     ORDER BY dl.updated_at DESC"
+);
+$stmt->bind_param('s', $barangay);
+$stmt->execute();
+$rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
 $trucks = array_map(function ($r) {
     return [
