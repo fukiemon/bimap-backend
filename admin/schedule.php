@@ -23,6 +23,23 @@ $TYPE_COLORS = [
 $DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 // ---------------------------------------------------------------- helpers
+// Barangay names. Used ONLY to warn when someone types a barangay as a route stop.
+const BARANGAY_NAMES = [
+    'Bito','Bolila','Buhangin','Culaman','Datu Danwata','Demoloc','Felis','Fishing Village',
+    'Kibalatong','Kidalapong','Kilalag','Kinangan','Lacaron','Lagumit','Lais','Little Baguio',
+    'Macol','Mana','Manuel Peralta','New Argao','Pangaleon','Pangian','Pinalpalan','Poblacion',
+    'Sangay','Talogoy','Tical','Ticulon','Tingolo','Tubalan',
+];
+function barangay_like_stops($placesText) {
+    $names = array_map('mb_strtolower', BARANGAY_NAMES);
+    $out = [];
+    foreach (preg_split('/\R/', (string)$placesText) as $p) {
+        $p = trim($p);
+        if ($p !== '' && in_array(mb_strtolower($p), $names, true)) $out[] = $p;
+    }
+    return $out;
+}
+
 function log_activity($conn, $text) {
     $s = $conn->prepare("INSERT INTO activity_log (action) VALUES (?)");
     $s->bind_param('s', $text);
@@ -178,9 +195,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['flash'] = 'Assignment updated.' . ($d['driver_id'] ? ' The driver will be notified.' : '');
             $overlaps = find_overlaps($conn, $d['driver_id'], $d['weeks'], $d['days'], $id);
         }
+        $warn = [];
         if (!empty($overlaps)) {
-            $_SESSION['flash_warn'] = 'Heads up: this driver already has an assignment on the same day and week: ' . implode(', ', $overlaps) . '.';
+            $warn[] = 'Heads up: this driver already has an assignment on the same day and week: ' . implode(', ', $overlaps) . '.';
         }
+        $brgyStops = barangay_like_stops($d['places']);
+        if ($brgyStops) {
+            $warn[] = 'These route stops are barangay names: ' . implode(', ', $brgyStops) . '. Route stops should be the specific places the driver collects at.';
+        }
+        if ($warn) $_SESSION['flash_warn'] = implode(' ', $warn);
 
     } elseif ($action === 'delete') {
         $id = (int)($_POST['assignment_id'] ?? 0);
@@ -195,6 +218,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             notify_driver($conn, (int)$old['driver_id']);
             log_activity($conn, "Schedule assignment #$id deleted");
             $_SESSION['flash'] = 'Assignment deleted.';
+        }
+
+    } elseif ($action === 'bulk_delete') {
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['ids'] ?? [])), fn($i) => $i > 0)));
+        if (!$ids) {
+            $_SESSION['flash_err'] = 'Tick at least one assignment to delete.';
+        } else {
+            $in = implode(',', $ids); // integers only
+            try {
+                $found = $conn->query("SELECT id, driver_id FROM schedule_assignment WHERE id IN ($in)")->fetch_all(MYSQLI_ASSOC);
+                if ($found) {
+                    $conn->begin_transaction();
+                    $conn->query("DELETE FROM schedule_assignment WHERE id IN ($in)");
+                    $conn->commit();
+                    $driverIds = array_unique(array_filter(array_map(fn($f) => (int)$f['driver_id'], $found)));
+                    foreach ($driverIds as $did) notify_driver($conn, $did);
+                    log_activity($conn, count($found) . ' schedule assignments deleted (#' . implode(', #', array_column($found, 'id')) . ')');
+                    $_SESSION['flash'] = count($found) . ' assignment' . (count($found) === 1 ? '' : 's') . ' deleted.';
+                } else {
+                    $_SESSION['flash_err'] = 'Those assignments were already deleted.';
+                }
+            } catch (Throwable $e) {
+                $conn->rollback();
+                error_log('bulk delete failed: ' . $e->getMessage());
+                $_SESSION['flash_err'] = 'Could not delete the selected assignments.';
+            }
         }
     }
     header('Location: schedule.php' . (isset($_POST['keep_filter']) && $_POST['keep_filter'] !== '' ? '?driver=' . urlencode($_POST['keep_filter']) : ''));
@@ -249,6 +298,10 @@ include '../includes/admin_header.php';
 .toolbar .btn{height:44px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;text-decoration:none}
 .toolbar select.form-control{height:44px;margin:0;min-width:220px;max-width:260px}
 .sched-table{width:100%;border-collapse:collapse}
+.row-check,#chkAll{width:16px;height:16px;accent-color:#1a73e8;cursor:pointer}
+.bulk-bar{display:none;align-items:center;gap:14px;background:#fff3f3;border:1px solid #f5c2c2;color:#a02020;padding:10px 16px;border-radius:12px;margin-bottom:14px;font-size:13px;font-weight:700}
+.bulk-bar .btn{height:36px;padding:0 16px}
+.stop-warn{font-size:11px;color:#d93025;font-weight:700;margin-top:4px;max-width:260px;line-height:1.4}
 .sched-table thead tr{border-bottom:2px solid #e0e8f4}
 .th{padding:14px 16px;font-size:12px;font-weight:800;color:#6b7a99;text-align:left;white-space:nowrap;vertical-align:middle}
 .td{padding:14px 16px;vertical-align:middle}
@@ -278,10 +331,20 @@ include '../includes/admin_header.php';
   </div>
 </div>
 
+<form method="POST" id="bulkForm" onsubmit="return confirmBulk()">
+  <input type="hidden" name="action" value="bulk_delete">
+  <input type="hidden" name="keep_filter" value="<?= htmlspecialchars($filter) ?>">
+</form>
+<div id="bulkBar" class="bulk-bar">
+  <span><strong id="bulkCount">0</strong> selected</span>
+  <button type="submit" form="bulkForm" class="btn btn-danger">Delete selected</button>
+</div>
+
 <div class="card" style="overflow-x:auto;">
   <table class="sched-table">
     <thead>
       <tr>
+        <th class="th" style="width:40px;"><input type="checkbox" id="chkAll" title="Select all"></th>
         <th class="th">Driver</th>
         <th class="th">Collection</th>
         <th class="th">Cluster</th>
@@ -294,11 +357,12 @@ include '../includes/admin_header.php';
     </thead>
     <tbody>
       <?php if (empty($rows)): ?>
-        <tr><td colspan="8" style="text-align:center;padding:40px;color:#aaa;">No assignments yet.</td></tr>
+        <tr><td colspan="9" style="text-align:center;padding:40px;color:#aaa;">No assignments yet.</td></tr>
       <?php endif; ?>
       <?php foreach ($rows as $r):
           $colors = $TYPE_COLORS[$r['collection_type']] ?? ['#eee', '#333'];
           $places = array_values(array_filter(array_map('trim', preg_split('/\R/', $r['places']))));
+          $badStops = barangay_like_stops($r['places']);
           $payload = [
               'id' => (int)$r['id'],
               'driver_id' => $r['driver_id'] ? (int)$r['driver_id'] : null,
@@ -312,6 +376,7 @@ include '../includes/admin_header.php';
           ];
       ?>
       <tr style="border-bottom:1px solid #f0f4f8;">
+        <td class="td"><input type="checkbox" class="row-check" name="ids[]" value="<?= (int)$r['id'] ?>" form="bulkForm"></td>
         <td class="td" style="font-weight:700;">
           <?php if ($r['driver_id']): ?>
             <?= htmlspecialchars($r['first_name'] . ' ' . $r['last_name']) ?>
@@ -328,6 +393,9 @@ include '../includes/admin_header.php';
             <strong><?= count($places) ?> stop<?= count($places) === 1 ? '' : 's' ?></strong><br>
             <?= htmlspecialchars(implode(', ', array_slice($places, 0, 3))) ?><?= count($places) > 3 ? '…' : '' ?>
           </div>
+          <?php if ($badStops): ?>
+            <div class="stop-warn">⚠ <?= count($badStops) ?> of these are barangay names, not route stops. Click Edit and type the real stops.</div>
+          <?php endif; ?>
         </td>
         <td class="td"><?= htmlspecialchars($r['assigned_by'] ?? '—') ?></td>
         <td class="td" style="white-space:nowrap;">
@@ -473,6 +541,23 @@ function validateForm() {
 }
 $('scheduleModal').addEventListener('click', ev => { if (ev.target === ev.currentTarget) closeModal(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeModal(); });
+
+// ---- tick several assignments and delete them together
+const bulkBar = $('bulkBar'), bulkCount = $('bulkCount'), chkAll = $('chkAll');
+const rowChecks = () => [...document.querySelectorAll('.row-check')];
+function updateBulk() {
+  const all = rowChecks(), n = all.filter(c => c.checked).length;
+  bulkCount.textContent = n;
+  bulkBar.style.display = n ? 'flex' : 'none';
+  chkAll.checked = n > 0 && n === all.length;
+  chkAll.indeterminate = n > 0 && n < all.length;
+}
+chkAll.addEventListener('change', () => { rowChecks().forEach(c => c.checked = chkAll.checked); updateBulk(); });
+rowChecks().forEach(c => c.addEventListener('change', updateBulk));
+function confirmBulk() {
+  const n = rowChecks().filter(c => c.checked).length;
+  return n > 0 && confirm('Delete ' + n + ' selected assignment' + (n === 1 ? '' : 's') + '? This cannot be undone.');
+}
 </script>
 
 <?php include '../includes/admin_footer.php'; ?>
