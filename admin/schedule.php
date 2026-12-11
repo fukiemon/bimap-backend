@@ -78,14 +78,15 @@ function read_form($conn, $TYPES, $DAYS) {
     $type = $_POST['collection_type'] ?? '';
     if (!isset($TYPES[$type])) return [null, 'Choose a collection type.'];
 
-    $clusterId = (int)($_POST['cluster_id'] ?? 0);
-    if ($clusterId) {
-        $s = $conn->prepare("SELECT id FROM cluster WHERE id = ? LIMIT 1");
-        $s->bind_param('i', $clusterId);
-        $s->execute();
-        if (!$s->get_result()->fetch_assoc()) return [null, 'Selected cluster was not found.'];
-    } else {
-        $clusterId = null;
+    // Any number of clusters (including none).
+    $clusterIds = array_values(array_unique(array_filter(
+        array_map('intval', (array)($_POST['cluster_ids'] ?? [])), fn($i) => $i > 0
+    )));
+    sort($clusterIds);
+    if ($clusterIds) {
+        $in = implode(',', $clusterIds); // integers only
+        $cnt = (int)$conn->query("SELECT COUNT(*) AS c FROM cluster WHERE id IN ($in)")->fetch_assoc()['c'];
+        if ($cnt !== count($clusterIds)) return [null, 'One or more selected clusters were not found.'];
     }
 
     $weeks = array_filter(array_map('intval', (array)($_POST['weeks'] ?? [])), fn($w) => $w >= 1 && $w <= 4);
@@ -103,23 +104,49 @@ function read_form($conn, $TYPES, $DAYS) {
     if (!$lines) return [null, 'Enter at least one route stop (one per line).'];
 
     return [[
-        'driver_id' => $driverId,
-        'type'      => $type,
-        'cluster_id'=> $clusterId,
-        'weeks'     => implode(',', $weeks),
-        'days'      => implode(',', $days),
-        'time'      => mb_substr(trim($_POST['time_range'] ?? ''), 0, 50),
-        'places'    => implode("\n", $lines),
-        'notes'     => trim($_POST['notes'] ?? ''),
+        'driver_id'   => $driverId,
+        'type'        => $type,
+        'cluster_ids' => $clusterIds,
+        // legacy column: keep the first cluster so older code still works
+        'cluster_id'  => $clusterIds[0] ?? null,
+        'weeks'       => implode(',', $weeks),
+        'days'        => implode(',', $days),
+        'time'        => mb_substr(trim($_POST['time_range'] ?? ''), 0, 50),
+        'places'      => implode("\n", $lines),
+        'notes'       => trim($_POST['notes'] ?? ''),
     ], null];
+}
+
+// Replace the clusters linked to one assignment.
+function save_clusters($conn, $assignmentId, $clusterIds) {
+    $del = $conn->prepare("DELETE FROM schedule_assignment_cluster WHERE assignment_id = ?");
+    $del->bind_param('i', $assignmentId);
+    $del->execute();
+    if (!$clusterIds) return;
+    $ins = $conn->prepare("INSERT IGNORE INTO schedule_assignment_cluster (assignment_id, cluster_id) VALUES (?, ?)");
+    foreach ($clusterIds as $cid) {
+        $ins->bind_param('ii', $assignmentId, $cid);
+        $ins->execute();
+    }
+}
+
+function cluster_names($conn, $ids) {
+    if (!$ids) return null;
+    $in = implode(',', array_map('intval', $ids));
+    $res = $conn->query("SELECT name FROM cluster WHERE id IN ($in) ORDER BY id");
+    $names = array_column($res->fetch_all(MYSQLI_ASSOC), 'name');
+    return $names ? implode(', ', $names) : null;
 }
 
 // Same driver, same week AND same day as another assignment -> warn (not block).
 function find_overlaps($conn, $driverId, $weeksCsv, $daysCsv, $excludeId) {
     if (!$driverId) return [];
     $s = $conn->prepare(
-        "SELECT a.id, a.collection_type, a.weeks, a.days, c.name AS cluster_name
-         FROM schedule_assignment a LEFT JOIN cluster c ON c.id = a.cluster_id
+        "SELECT a.id, a.collection_type, a.weeks, a.days,
+                (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPARATOR ', ')
+                   FROM schedule_assignment_cluster sc JOIN cluster c ON c.id = sc.cluster_id
+                  WHERE sc.assignment_id = a.id) AS cluster_name
+         FROM schedule_assignment a
          WHERE a.driver_id = ? AND a.id <> ?"
     );
     $s->bind_param('ii', $driverId, $excludeId);
@@ -138,15 +165,6 @@ function summary($TYPES, $d, $clusterName) {
     return $TYPES[$d['type']] . ($clusterName ? " - $clusterName" : '') . " ({$d['days']}; week {$d['weeks']})";
 }
 
-function cluster_name($conn, $id) {
-    if (!$id) return null;
-    $s = $conn->prepare("SELECT name FROM cluster WHERE id = ?");
-    $s->bind_param('i', $id);
-    $s->execute();
-    $r = $s->get_result()->fetch_assoc();
-    return $r['name'] ?? null;
-}
-
 // ---------------------------------------------------------------- POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -157,7 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['flash_err'] = $err;
             header('Location: schedule.php'); exit;
         }
-        $cName = cluster_name($conn, $d['cluster_id']);
+        $cName = cluster_names($conn, $d['cluster_ids']);
         $by = current_admin_name();
 
         if ($action === 'create') {
@@ -168,6 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $s->bind_param('isissssss', $d['driver_id'], $d['type'], $d['cluster_id'], $d['weeks'], $d['days'], $d['time'], $d['places'], $d['notes'], $by);
             $s->execute();
             $newId = $conn->insert_id;
+            save_clusters($conn, $newId, $d['cluster_ids']);
             notify_driver($conn, $d['driver_id']);
             log_activity($conn, 'Schedule assignment added: ' . summary($TYPES, $d, $cName));
             $_SESSION['flash'] = 'Assignment added.' . ($d['driver_id'] ? ' The driver will be notified.' : '');
@@ -188,6 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $s->bind_param('isissssssi', $d['driver_id'], $d['type'], $d['cluster_id'], $d['weeks'], $d['days'], $d['time'], $d['places'], $d['notes'], $by, $id);
             $s->execute();
+            save_clusters($conn, $id, $d['cluster_ids']);
             // Notify the new driver AND the previous one (if it moved).
             notify_driver($conn, $d['driver_id']);
             if ($old['driver_id'] && (int)$old['driver_id'] !== (int)$d['driver_id']) notify_driver($conn, (int)$old['driver_id']);
@@ -212,38 +232,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $o->execute();
         $old = $o->get_result()->fetch_assoc();
         if ($old) {
+            $c = $conn->prepare("DELETE FROM schedule_assignment_cluster WHERE assignment_id = ?");
+            $c->bind_param('i', $id);
+            $c->execute();
             $s = $conn->prepare("DELETE FROM schedule_assignment WHERE id = ?");
             $s->bind_param('i', $id);
             $s->execute();
             notify_driver($conn, (int)$old['driver_id']);
             log_activity($conn, "Schedule assignment #$id deleted");
             $_SESSION['flash'] = 'Assignment deleted.';
-        }
-
-    } elseif ($action === 'bulk_delete') {
-        $ids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['ids'] ?? [])), fn($i) => $i > 0)));
-        if (!$ids) {
-            $_SESSION['flash_err'] = 'Tick at least one assignment to delete.';
-        } else {
-            $in = implode(',', $ids); // integers only
-            try {
-                $found = $conn->query("SELECT id, driver_id FROM schedule_assignment WHERE id IN ($in)")->fetch_all(MYSQLI_ASSOC);
-                if ($found) {
-                    $conn->begin_transaction();
-                    $conn->query("DELETE FROM schedule_assignment WHERE id IN ($in)");
-                    $conn->commit();
-                    $driverIds = array_unique(array_filter(array_map(fn($f) => (int)$f['driver_id'], $found)));
-                    foreach ($driverIds as $did) notify_driver($conn, $did);
-                    log_activity($conn, count($found) . ' schedule assignments deleted (#' . implode(', #', array_column($found, 'id')) . ')');
-                    $_SESSION['flash'] = count($found) . ' assignment' . (count($found) === 1 ? '' : 's') . ' deleted.';
-                } else {
-                    $_SESSION['flash_err'] = 'Those assignments were already deleted.';
-                }
-            } catch (Throwable $e) {
-                $conn->rollback();
-                error_log('bulk delete failed: ' . $e->getMessage());
-                $_SESSION['flash_err'] = 'Could not delete the selected assignments.';
-            }
         }
     }
     header('Location: schedule.php' . (isset($_POST['keep_filter']) && $_POST['keep_filter'] !== '' ? '?driver=' . urlencode($_POST['keep_filter']) : ''));
@@ -265,12 +262,17 @@ if ($filter === 'none') $where = 'WHERE a.driver_id IS NULL';
 elseif (ctype_digit($filter) && (int)$filter > 0) $where = 'WHERE a.driver_id = ' . (int)$filter;
 
 $rows = $conn->query(
-    "SELECT a.*, c.name AS cluster_name, d.first_name, d.last_name
+    "SELECT a.*, d.first_name, d.last_name,
+            (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPARATOR ', ')
+               FROM schedule_assignment_cluster sc JOIN cluster c ON c.id = sc.cluster_id
+              WHERE sc.assignment_id = a.id) AS cluster_names,
+            (SELECT GROUP_CONCAT(sc.cluster_id ORDER BY sc.cluster_id)
+               FROM schedule_assignment_cluster sc
+              WHERE sc.assignment_id = a.id) AS cluster_ids_csv
      FROM schedule_assignment a
-     LEFT JOIN cluster c ON c.id = a.cluster_id
      LEFT JOIN driver d ON d.id = a.driver_id
      $where
-     ORDER BY (a.driver_id IS NULL), d.first_name, a.cluster_id, a.id"
+     ORDER BY (a.driver_id IS NULL), d.first_name, a.id"
 )->fetch_all(MYSQLI_ASSOC);
 
 function day_abbr($csv) {
@@ -298,13 +300,11 @@ include '../includes/admin_header.php';
 .toolbar .btn{height:44px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;text-decoration:none}
 .toolbar select.form-control{height:44px;margin:0;min-width:220px;max-width:260px}
 .sched-table{width:100%;border-collapse:collapse}
-.row-check,#chkAll{width:16px;height:16px;accent-color:#1a73e8;cursor:pointer}
-.bulk-bar{display:none;align-items:center;gap:14px;background:#fff3f3;border:1px solid #f5c2c2;color:#a02020;padding:10px 16px;border-radius:12px;margin-bottom:14px;font-size:13px;font-weight:700}
-.bulk-bar .btn{height:36px;padding:0 16px}
 .stop-warn{font-size:11px;color:#d93025;font-weight:700;margin-top:4px;max-width:260px;line-height:1.4}
 .sched-table thead tr{border-bottom:2px solid #e0e8f4}
 .th{padding:14px 16px;font-size:12px;font-weight:800;color:#6b7a99;text-align:left;white-space:nowrap;vertical-align:middle}
 .td{padding:14px 16px;vertical-align:middle}
+.cluster-cell{max-width:200px;line-height:1.5}
 </style>
 
 <?php if ($flash): ?><div class="alert alert-success"><?= htmlspecialchars($flash) ?></div><?php endif; ?>
@@ -331,23 +331,13 @@ include '../includes/admin_header.php';
   </div>
 </div>
 
-<form method="POST" id="bulkForm" onsubmit="return confirmBulk()">
-  <input type="hidden" name="action" value="bulk_delete">
-  <input type="hidden" name="keep_filter" value="<?= htmlspecialchars($filter) ?>">
-</form>
-<div id="bulkBar" class="bulk-bar">
-  <span><strong id="bulkCount">0</strong> selected</span>
-  <button type="submit" form="bulkForm" class="btn btn-danger">Delete selected</button>
-</div>
-
 <div class="card" style="overflow-x:auto;">
   <table class="sched-table">
     <thead>
       <tr>
-        <th class="th" style="width:40px;"><input type="checkbox" id="chkAll" title="Select all"></th>
         <th class="th">Driver</th>
         <th class="th">Collection</th>
-        <th class="th">Cluster</th>
+        <th class="th">Clusters</th>
         <th class="th">Weeks</th>
         <th class="th">Days</th>
         <th class="th">Route stops</th>
@@ -357,7 +347,7 @@ include '../includes/admin_header.php';
     </thead>
     <tbody>
       <?php if (empty($rows)): ?>
-        <tr><td colspan="9" style="text-align:center;padding:40px;color:#aaa;">No assignments yet.</td></tr>
+        <tr><td colspan="8" style="text-align:center;padding:40px;color:#aaa;">No assignments yet.</td></tr>
       <?php endif; ?>
       <?php foreach ($rows as $r):
           $colors = $TYPE_COLORS[$r['collection_type']] ?? ['#eee', '#333'];
@@ -367,7 +357,7 @@ include '../includes/admin_header.php';
               'id' => (int)$r['id'],
               'driver_id' => $r['driver_id'] ? (int)$r['driver_id'] : null,
               'collection_type' => $r['collection_type'],
-              'cluster_id' => $r['cluster_id'] ? (int)$r['cluster_id'] : null,
+              'cluster_ids' => $r['cluster_ids_csv'] ? explode(',', $r['cluster_ids_csv']) : [],
               'weeks' => array_map('intval', explode(',', $r['weeks'])),
               'days' => explode(',', $r['days']),
               'time_range' => $r['time_range'] ?? '',
@@ -376,7 +366,6 @@ include '../includes/admin_header.php';
           ];
       ?>
       <tr style="border-bottom:1px solid #f0f4f8;">
-        <td class="td"><input type="checkbox" class="row-check" name="ids[]" value="<?= (int)$r['id'] ?>" form="bulkForm"></td>
         <td class="td" style="font-weight:700;">
           <?php if ($r['driver_id']): ?>
             <?= htmlspecialchars($r['first_name'] . ' ' . $r['last_name']) ?>
@@ -385,7 +374,7 @@ include '../includes/admin_header.php';
           <?php endif; ?>
         </td>
         <td class="td"><span class="type-badge" style="background:<?= $colors[0] ?>;color:<?= $colors[1] ?>;"><?= htmlspecialchars($TYPES[$r['collection_type']] ?? $r['collection_type']) ?></span></td>
-        <td class="td"><?= htmlspecialchars($r['cluster_name'] ?? '—') ?></td>
+        <td class="td cluster-cell"><?= htmlspecialchars($r['cluster_names'] ?? '—') ?></td>
         <td class="td"><?= htmlspecialchars(weeks_label($r['weeks'])) ?></td>
         <td class="td"><?= htmlspecialchars(day_abbr($r['days'])) ?></td>
         <td class="td">
@@ -447,14 +436,14 @@ include '../includes/admin_header.php';
         </div>
 
         <div class="form-group">
-          <label>Cluster</label>
-          <select name="cluster_id" id="fCluster" class="form-control">
-            <option value="">No cluster</option>
+          <label>Clusters</label>
+          <div class="checks">
+            <label><input type="checkbox" id="allClusters" onchange="toggleAllClusters(this)"> All clusters</label>
             <?php foreach ($clusters as $c): ?>
-              <option value="<?= (int)$c['id'] ?>"><?= htmlspecialchars($c['name']) ?></option>
+              <label><input type="checkbox" name="cluster_ids[]" value="<?= (int)$c['id'] ?>" onchange="syncAllClusters()"> <?= htmlspecialchars($c['name']) ?></label>
             <?php endforeach; ?>
-          </select>
-          <div class="hint">The cluster's barangays count as the driver's assigned barangays automatically. They are not added to the route stops.</div>
+          </div>
+          <div class="hint">Pick as many clusters as needed. Their barangays count as the driver's assigned barangays automatically. They are not added to the route stops.</div>
         </div>
 
         <div class="form-group">
@@ -515,6 +504,13 @@ function syncEvery() {
 function toggleEvery(box) {
   document.querySelectorAll('input[name="weeks[]"]').forEach(c => c.checked = box.checked);
 }
+function syncAllClusters() {
+  const all = [...document.querySelectorAll('input[name="cluster_ids[]"]')];
+  $('allClusters').checked = all.length > 0 && all.every(c => c.checked);
+}
+function toggleAllClusters(box) {
+  document.querySelectorAll('input[name="cluster_ids[]"]').forEach(c => c.checked = box.checked);
+}
 function openModal(e) {
   const edit = !!e;
   $('modalTitle').textContent = edit ? 'Edit Assignment' : 'Add Assignment';
@@ -523,7 +519,8 @@ function openModal(e) {
   $('fId').value = edit ? e.id : '';
   $('fDriver').value = edit && e.driver_id ? e.driver_id : '';
   $('fType').value = edit ? e.collection_type : 'residual';
-  $('fCluster').value = edit && e.cluster_id ? e.cluster_id : '';
+  setChecks('cluster_ids', edit ? e.cluster_ids.map(String) : []);
+  syncAllClusters();
   setChecks('weeks', edit ? e.weeks.map(String) : []);
   setChecks('days', edit ? e.days : []);
   syncEvery();
@@ -541,23 +538,6 @@ function validateForm() {
 }
 $('scheduleModal').addEventListener('click', ev => { if (ev.target === ev.currentTarget) closeModal(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeModal(); });
-
-// ---- tick several assignments and delete them together
-const bulkBar = $('bulkBar'), bulkCount = $('bulkCount'), chkAll = $('chkAll');
-const rowChecks = () => [...document.querySelectorAll('.row-check')];
-function updateBulk() {
-  const all = rowChecks(), n = all.filter(c => c.checked).length;
-  bulkCount.textContent = n;
-  bulkBar.style.display = n ? 'flex' : 'none';
-  chkAll.checked = n > 0 && n === all.length;
-  chkAll.indeterminate = n > 0 && n < all.length;
-}
-chkAll.addEventListener('change', () => { rowChecks().forEach(c => c.checked = chkAll.checked); updateBulk(); });
-rowChecks().forEach(c => c.addEventListener('change', updateBulk));
-function confirmBulk() {
-  const n = rowChecks().filter(c => c.checked).length;
-  return n > 0 && confirm('Delete ' + n + ' selected assignment' + (n === 1 ? '' : 's') + '? This cannot be undone.');
-}
 </script>
 
 <?php include '../includes/admin_footer.php'; ?>
