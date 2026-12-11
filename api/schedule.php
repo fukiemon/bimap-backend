@@ -1,7 +1,8 @@
 <?php
 // GET /api/schedule.php  (auth: logged-in driver)
 //   -> the driver's own assignments, each with per-place (stop) check status
-//      for today, plus the stamp of the last schedule change.
+//      for today, whether today's report was already submitted to the admin,
+//      plus the stamp of the last schedule change.
 // Residents have no schedule screen, so they just get an empty list.
 
 require_once __DIR__ . '/../includes/api_helpers.php';
@@ -32,6 +33,19 @@ $c->bind_param('is', $driverId, $today);
 $c->execute();
 foreach ($c->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
     $checks[(int)$row['assignment_id']][$row['place_name']] = $row['checked_at'];
+}
+
+// Today's submissions to the admin: [assignment_id] => submitted_at
+$submitted = [];
+$sb = $conn->prepare(
+    "SELECT assignment_id, submitted_at
+     FROM schedule_submission
+     WHERE driver_id = ? AND submit_date = ?"
+);
+$sb->bind_param('is', $driverId, $today);
+$sb->execute();
+foreach ($sb->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
+    $submitted[(int)$row['assignment_id']] = $row['submitted_at'];
 }
 
 $stmt = $conn->prepare(
@@ -77,6 +91,8 @@ foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
         'total_count'     => count($places),
         'notes'           => $r['notes'],
         'assigned_by'     => $r['assigned_by'],
+        'submitted'       => isset($submitted[$id]),
+        'submitted_at'    => $submitted[$id] ?? null,
     ];
 }
 
