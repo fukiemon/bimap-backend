@@ -2,6 +2,7 @@
 // POST /api/schedule_check.php  (auth: logged-in driver)
 //   body (JSON or form): {"assignment_id": 12, "place": "Market", "checked": true}
 //   -> checks / unchecks ONE place of ONE assignment for today.
+//   Refused once the driver has submitted that assignment to the admin today.
 
 require_once __DIR__ . '/../includes/api_helpers.php';
 
@@ -46,6 +47,14 @@ if (!in_array($place, $places, true)) {
 }
 
 $today = date('Y-m-d');
+
+// Locked after the driver submitted this assignment to the admin today.
+$sub = $conn->prepare("SELECT id FROM schedule_submission WHERE assignment_id = ? AND submit_date = ? LIMIT 1");
+$sub->bind_param('is', $assignmentId, $today);
+$sub->execute();
+if ($sub->get_result()->fetch_assoc()) {
+    json_error('Already submitted to the admin for today. Ask the admin to reopen it.', 409);
+}
 
 if ($checked) {
     $i = $conn->prepare(
