@@ -73,12 +73,15 @@ if (!$all)   $where[] = "s.submit_date = '" . $conn->real_escape_string($date) .
 if ($driver) $where[] = 's.driver_id = ' . $driver;
 $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
 
+// cluster_name lists ALL clusters of the assignment (comma separated).
 $rows = $conn->query(
-    "SELECT s.*, d.first_name, d.last_name, a.collection_type, c.name AS cluster_name
+    "SELECT s.*, d.first_name, d.last_name, a.collection_type,
+            (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPARATOR ', ')
+               FROM schedule_assignment_cluster sc JOIN cluster c ON c.id = sc.cluster_id
+              WHERE sc.assignment_id = a.id) AS cluster_name
      FROM schedule_submission s
      JOIN driver d ON d.id = s.driver_id
      LEFT JOIN schedule_assignment a ON a.id = s.assignment_id
-     LEFT JOIN cluster c ON c.id = a.cluster_id
      $whereSql
      ORDER BY s.submitted_at DESC
      LIMIT 300"
@@ -110,6 +113,7 @@ include '../includes/admin_header.php';
 .pill-rev{background:#eceff1;color:#607d8b}
 details summary{cursor:pointer;font-size:12px;color:#1a73e8;font-weight:700}
 .plist{font-size:12px;color:#555;margin:6px 0 0;white-space:pre-line}
+.cluster-cell{max-width:200px;line-height:1.5}
 </style>
 
 <?php if ($flash): ?><div class="alert alert-success"><?= htmlspecialchars($flash) ?></div><?php endif; ?>
@@ -137,7 +141,7 @@ details summary{cursor:pointer;font-size:12px;color:#1a73e8;font-weight:700}
   <table class="rt">
     <thead>
       <tr>
-        <?php foreach (['Date', 'Driver', 'Collection', 'Cluster', 'Stops', 'Submitted', 'Status', 'Actions'] as $h): ?>
+        <?php foreach (['Date', 'Driver', 'Collection', 'Clusters', 'Stops', 'Submitted', 'Status', 'Actions'] as $h): ?>
           <th class="th"><?= $h ?></th>
         <?php endforeach; ?>
       </tr>
@@ -153,7 +157,7 @@ details summary{cursor:pointer;font-size:12px;color:#1a73e8;font-weight:700}
         <td class="td" style="white-space:nowrap;"><?= htmlspecialchars(date('M d, Y', strtotime($r['submit_date']))) ?></td>
         <td class="td" style="font-weight:700;"><?= htmlspecialchars($r['first_name'] . ' ' . $r['last_name']) ?></td>
         <td class="td"><?= htmlspecialchars($TYPES[$r['collection_type']] ?? ($r['collection_type'] ?? '—')) ?></td>
-        <td class="td"><?= htmlspecialchars($r['cluster_name'] ?? '—') ?></td>
+        <td class="td cluster-cell"><?= htmlspecialchars($r['cluster_name'] ?? '—') ?></td>
         <td class="td">
           <span class="pill <?= $complete ? 'pill-ok' : 'pill-part' ?>"><?= (int)$r['done_count'] ?>/<?= (int)$r['total_count'] ?> collected</span>
           <details style="margin-top:6px;">
