@@ -69,7 +69,7 @@ unset($_SESSION['flash'], $_SESSION['flash_err']);
 
 // ------------------------------------------------------------ data
 $drivers = $conn->query(
-    "SELECT id, first_name, last_name, barangay, is_suspended FROM driver WHERE is_verified = 1 ORDER BY first_name, last_name"
+    "SELECT id, first_name, last_name, is_suspended FROM driver WHERE is_verified = 1 ORDER BY first_name, last_name"
 )->fetch_all(MYSQLI_ASSOC);
 
 $total = [];   // everything the app uses (clusters + manual)
@@ -106,6 +106,14 @@ include '../includes/admin_header.php';
 ?>
 
 <style>
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.toolbar .note{font-size:13px;color:#6b7a99;font-weight:600;max-width:680px;line-height:1.5}
+.toolbar .btn{height:44px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;text-decoration:none}
+.dt{width:100%;border-collapse:collapse}
+.dt thead tr{border-bottom:2px solid #e0e8f4}
+.th{padding:14px 16px;font-size:12px;font-weight:800;color:#6b7a99;text-align:left;white-space:nowrap;vertical-align:middle}
+.td{padding:14px 16px;vertical-align:middle}
+.dt tbody tr{border-bottom:1px solid #f0f4f8}
 .chip{display:inline-block;padding:3px 9px;border-radius:14px;font-size:11.5px;font-weight:700;margin:2px 3px 2px 0}
 .chip-g{background:#e8f5e9;color:#2e7d32}
 .chip-b{background:#eceff1;color:#455a64}
@@ -130,22 +138,22 @@ include '../includes/admin_header.php';
 </div>
 <?php endif; ?>
 
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
-  <div style="font-size:13px;color:#6b7a99;font-weight:600;max-width:640px;">
+<div class="toolbar">
+  <div class="note">
     A driver's live location is shown ONLY to residents whose registered barangay is in the driver's list.
     Barangays from the driver's clusters (Schedule page) count automatically; add extra ones here.
   </div>
-  <a href="schedule.php" class="btn btn-sm" style="background:#f0f4f8;color:#333;">Back to Schedule</a>
+  <a href="schedule.php" class="btn btn-primary">Back to Schedule</a>
 </div>
 
 <div class="card" style="overflow-x:auto;">
-  <table style="width:100%;border-collapse:collapse;">
+  <table class="dt">
     <thead>
-      <tr style="text-align:left;border-bottom:2px solid #e0e8f4;">
-        <th style="padding:12px 16px;font-size:12px;color:#6b7a99;">Driver</th>
-        <th style="padding:12px 16px;font-size:12px;color:#6b7a99;">From clusters</th>
-        <th style="padding:12px 16px;font-size:12px;color:#6b7a99;">Assigned here</th>
-        <th style="padding:12px 16px;font-size:12px;color:#6b7a99;">Action</th>
+      <tr>
+        <th class="th">Driver</th>
+        <th class="th">From clusters</th>
+        <th class="th">Assigned here</th>
+        <th class="th">Action</th>
       </tr>
     </thead>
     <tbody>
@@ -153,23 +161,20 @@ include '../includes/admin_header.php';
         <tr><td colspan="4" style="text-align:center;padding:40px;color:#aaa;">No approved drivers yet.</td></tr>
       <?php endif; ?>
       <?php foreach ($drivers as $d): $id = (int)$d['id']; ?>
-      <tr style="border-bottom:1px solid #f0f4f8;">
-        <td style="padding:12px 16px;vertical-align:top;font-weight:700;">
+      <tr>
+        <td class="td" style="font-weight:700;">
           <?= htmlspecialchars($d['first_name'] . ' ' . $d['last_name']) ?>
           <?php if ($d['is_suspended']): ?><span style="color:#d93025;font-size:11px;"> (suspended)</span><?php endif; ?>
-          <?php if (!empty($d['barangay'])): ?>
-            <div style="font-size:11px;color:#9baabb;font-weight:600;">Lives in <?= htmlspecialchars($d['barangay']) ?></div>
-          <?php endif; ?>
         </td>
-        <td style="padding:12px 16px;vertical-align:top;">
+        <td class="td">
           <?php foreach ($js[$id]['derived'] as $b): ?><span class="chip chip-b"><?= htmlspecialchars($b) ?></span><?php endforeach; ?>
           <?php if (!$js[$id]['derived']): ?><span style="color:#bbb;">—</span><?php endif; ?>
         </td>
-        <td style="padding:12px 16px;vertical-align:top;">
+        <td class="td">
           <?php foreach ($js[$id]['manual'] as $b): ?><span class="chip chip-g"><?= htmlspecialchars($b) ?></span><?php endforeach; ?>
           <?php if (!$js[$id]['manual']): ?><span style="color:#bbb;">—</span><?php endif; ?>
         </td>
-        <td style="padding:12px 16px;vertical-align:top;white-space:nowrap;">
+        <td class="td" style="white-space:nowrap;">
           <button class="btn btn-sm btn-primary" onclick="openCov(<?= $id ?>)">Edit barangays</button>
         </td>
       </tr>
