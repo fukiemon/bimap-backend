@@ -210,13 +210,6 @@ unset($_SESSION['flash'], $_SESSION['flash_warn'], $_SESSION['flash_err']);
 $drivers  = $conn->query("SELECT id, first_name, last_name, is_suspended FROM driver WHERE is_verified = 1 ORDER BY first_name, last_name")->fetch_all(MYSQLI_ASSOC);
 $clusters = $conn->query("SELECT id, name FROM cluster ORDER BY id")->fetch_all(MYSQLI_ASSOC);
 
-// Each driver's ASSIGNED BARANGAYS (clusters + the Driver Barangays page).
-// These decide which residents see the driver's truck. They are NOT route stops.
-$drvBrgy = [];
-foreach ($conn->query("SELECT driver_id, barangay FROM driver_barangay ORDER BY barangay")->fetch_all(MYSQLI_ASSOC) as $b) {
-    $drvBrgy[(int)$b['driver_id']][] = $b['barangay'];
-}
-
 $filter = $_GET['driver'] ?? '';
 $where = '';
 if ($filter === 'none') $where = 'WHERE a.driver_id IS NULL';
@@ -245,23 +238,29 @@ include '../includes/admin_header.php';
 .type-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
 .unassigned{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;background:#fff3cd;color:#856404}
 .places-preview{font-size:12px;color:#666;max-width:260px}
-.brgy-line{font-size:11px;color:#2e7d32;font-weight:600;margin-top:3px;max-width:240px;line-height:1.4}
 .checks{display:flex;flex-wrap:wrap;gap:10px 16px}
 .checks label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;margin:0;cursor:pointer}
 .checks input{width:16px;height:16px;accent-color:#1a73e8}
 .hint{font-size:11px;color:#9baabb;font-weight:600;margin-top:4px}
 .alert-warn{background:#fff8e1;color:#7a5b00;border:1px solid #ffe082}
-.th{padding:12px 16px;font-size:12px;color:#6b7a99}
-.td{padding:12px 16px;vertical-align:top}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.toolbar form{display:flex;gap:10px;align-items:center;margin:0}
+.toolbar .tb-group{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.toolbar .btn{height:44px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;text-decoration:none}
+.toolbar select.form-control{height:44px;margin:0;min-width:220px;max-width:260px}
+.sched-table{width:100%;border-collapse:collapse}
+.sched-table thead tr{border-bottom:2px solid #e0e8f4}
+.th{padding:14px 16px;font-size:12px;font-weight:800;color:#6b7a99;text-align:left;white-space:nowrap;vertical-align:middle}
+.td{padding:14px 16px;vertical-align:middle}
 </style>
 
 <?php if ($flash): ?><div class="alert alert-success"><?= htmlspecialchars($flash) ?></div><?php endif; ?>
 <?php if ($flashWarn): ?><div class="alert alert-warn"><?= htmlspecialchars($flashWarn) ?></div><?php endif; ?>
 <?php if ($flashErr): ?><div class="alert alert-error"><?= htmlspecialchars($flashErr) ?></div><?php endif; ?>
 
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap;">
-  <form method="GET" style="display:flex;gap:12px;">
-    <select name="driver" class="form-control" style="max-width:260px;margin:0;">
+<div class="toolbar">
+  <form method="GET">
+    <select name="driver" class="form-control">
       <option value="">All drivers</option>
       <option value="none" <?= $filter === 'none' ? 'selected' : '' ?>>Unassigned</option>
       <?php foreach ($drivers as $d): ?>
@@ -272,17 +271,17 @@ include '../includes/admin_header.php';
     </select>
     <button type="submit" class="btn btn-primary">Filter</button>
   </form>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <a href="driver_barangays.php" class="btn" style="background:#f0f4f8;color:#333;">Driver Barangays</a>
-    <a href="collection_reports.php" class="btn" style="background:#f0f4f8;color:#333;">Collection Reports</a>
+  <div class="tb-group">
+    <a href="driver_barangays.php" class="btn btn-primary">Driver Barangays</a>
+    <a href="collection_reports.php" class="btn btn-primary">Collection Reports</a>
     <button class="btn btn-primary" onclick="openModal(null)">+ Add Assignment</button>
   </div>
 </div>
 
 <div class="card" style="overflow-x:auto;">
-  <table style="width:100%;border-collapse:collapse;">
+  <table class="sched-table">
     <thead>
-      <tr style="text-align:left;border-bottom:2px solid #e0e8f4;">
+      <tr>
         <th class="th">Driver</th>
         <th class="th">Collection</th>
         <th class="th">Cluster</th>
@@ -316,11 +315,6 @@ include '../includes/admin_header.php';
         <td class="td" style="font-weight:700;">
           <?php if ($r['driver_id']): ?>
             <?= htmlspecialchars($r['first_name'] . ' ' . $r['last_name']) ?>
-            <?php if (!empty($drvBrgy[(int)$r['driver_id']])): ?>
-              <div class="brgy-line">Barangays: <?= htmlspecialchars(implode(', ', $drvBrgy[(int)$r['driver_id']])) ?></div>
-            <?php else: ?>
-              <div class="brgy-line" style="color:#d93025;">No barangays assigned</div>
-            <?php endif; ?>
           <?php else: ?>
             <span class="unassigned">Unassigned</span>
           <?php endif; ?>
