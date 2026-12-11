@@ -28,10 +28,13 @@ if (!$assignmentId) {
 }
 
 // The assignment must belong to this driver.
+// cluster_name lists ALL clusters of the assignment (comma separated).
 $s = $conn->prepare(
-    "SELECT a.places, a.weeks, a.days, a.collection_type, c.name AS cluster_name
+    "SELECT a.places, a.weeks, a.days, a.collection_type,
+            (SELECT GROUP_CONCAT(c.name ORDER BY c.id SEPARATOR ', ')
+               FROM schedule_assignment_cluster sc JOIN cluster c ON c.id = sc.cluster_id
+              WHERE sc.assignment_id = a.id) AS cluster_name
      FROM schedule_assignment a
-     LEFT JOIN cluster c ON c.id = a.cluster_id
      WHERE a.id = ? AND a.driver_id = ? LIMIT 1"
 );
 $s->bind_param('ii', $assignmentId, $driverId);
