@@ -80,9 +80,10 @@ function read_form($conn, $TYPES, $DAYS) {
     $days = array_values(array_filter($DAYS, fn($d) => in_array($d, $posted, true)));
     if (!$days) return [null, 'Pick at least one day (Monday to Friday).'];
 
+    // "places" column = the route stops the driver ticks off and submits.
     $lines = preg_split('/\R/', (string)($_POST['places'] ?? ''));
     $lines = array_values(array_filter(array_map('trim', $lines), 'strlen'));
-    if (!$lines) return [null, 'Enter at least one place (one per line).'];
+    if (!$lines) return [null, 'Enter at least one route stop (one per line).'];
 
     return [[
         'driver_id' => $driverId,
@@ -207,9 +208,14 @@ unset($_SESSION['flash'], $_SESSION['flash_warn'], $_SESSION['flash_err']);
 
 // ---------------------------------------------------------------- data
 $drivers  = $conn->query("SELECT id, first_name, last_name, is_suspended FROM driver WHERE is_verified = 1 ORDER BY first_name, last_name")->fetch_all(MYSQLI_ASSOC);
-$clusters = $conn->query("SELECT id, name, barangays FROM cluster ORDER BY id")->fetch_all(MYSQLI_ASSOC);
-$clusterMap = [];
-foreach ($clusters as $c) $clusterMap[$c['id']] = ['name' => $c['name'], 'barangays' => $c['barangays']];
+$clusters = $conn->query("SELECT id, name FROM cluster ORDER BY id")->fetch_all(MYSQLI_ASSOC);
+
+// Each driver's ASSIGNED BARANGAYS (clusters + the Driver Barangays page).
+// These decide which residents see the driver's truck. They are NOT route stops.
+$drvBrgy = [];
+foreach ($conn->query("SELECT driver_id, barangay FROM driver_barangay ORDER BY barangay")->fetch_all(MYSQLI_ASSOC) as $b) {
+    $drvBrgy[(int)$b['driver_id']][] = $b['barangay'];
+}
 
 $filter = $_GET['driver'] ?? '';
 $where = '';
@@ -239,6 +245,7 @@ include '../includes/admin_header.php';
 .type-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
 .unassigned{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;background:#fff3cd;color:#856404}
 .places-preview{font-size:12px;color:#666;max-width:260px}
+.brgy-line{font-size:11px;color:#2e7d32;font-weight:600;margin-top:3px;max-width:240px;line-height:1.4}
 .checks{display:flex;flex-wrap:wrap;gap:10px 16px}
 .checks label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;margin:0;cursor:pointer}
 .checks input{width:16px;height:16px;accent-color:#1a73e8}
@@ -270,6 +277,7 @@ include '../includes/admin_header.php';
     <a href="collection_reports.php" class="btn" style="background:#f0f4f8;color:#333;">Collection Reports</a>
     <button class="btn btn-primary" onclick="openModal(null)">+ Add Assignment</button>
   </div>
+</div>
 
 <div class="card" style="overflow-x:auto;">
   <table style="width:100%;border-collapse:collapse;">
@@ -280,7 +288,7 @@ include '../includes/admin_header.php';
         <th class="th">Cluster</th>
         <th class="th">Weeks</th>
         <th class="th">Days</th>
-        <th class="th">Places</th>
+        <th class="th">Route stops</th>
         <th class="th">Assigned by</th>
         <th class="th">Actions</th>
       </tr>
@@ -308,6 +316,11 @@ include '../includes/admin_header.php';
         <td class="td" style="font-weight:700;">
           <?php if ($r['driver_id']): ?>
             <?= htmlspecialchars($r['first_name'] . ' ' . $r['last_name']) ?>
+            <?php if (!empty($drvBrgy[(int)$r['driver_id']])): ?>
+              <div class="brgy-line">Barangays: <?= htmlspecialchars(implode(', ', $drvBrgy[(int)$r['driver_id']])) ?></div>
+            <?php else: ?>
+              <div class="brgy-line" style="color:#d93025;">No barangays assigned</div>
+            <?php endif; ?>
           <?php else: ?>
             <span class="unassigned">Unassigned</span>
           <?php endif; ?>
@@ -318,7 +331,7 @@ include '../includes/admin_header.php';
         <td class="td"><?= htmlspecialchars(day_abbr($r['days'])) ?></td>
         <td class="td">
           <div class="places-preview" title="<?= htmlspecialchars(implode(', ', $places)) ?>">
-            <strong><?= count($places) ?> place<?= count($places) === 1 ? '' : 's' ?></strong><br>
+            <strong><?= count($places) ?> stop<?= count($places) === 1 ? '' : 's' ?></strong><br>
             <?= htmlspecialchars(implode(', ', array_slice($places, 0, 3))) ?><?= count($places) > 3 ? '…' : '' ?>
           </div>
         </td>
@@ -359,6 +372,7 @@ include '../includes/admin_header.php';
               </option>
             <?php endforeach; ?>
           </select>
+          <div class="hint">Which barangays this driver covers is set on the Driver Barangays page.</div>
         </div>
 
         <div class="form-group">
@@ -372,13 +386,13 @@ include '../includes/admin_header.php';
 
         <div class="form-group">
           <label>Cluster</label>
-          <select name="cluster_id" id="fCluster" class="form-control" onchange="onClusterChange(this)">
+          <select name="cluster_id" id="fCluster" class="form-control">
             <option value="">No cluster</option>
             <?php foreach ($clusters as $c): ?>
               <option value="<?= (int)$c['id'] ?>"><?= htmlspecialchars($c['name']) ?></option>
             <?php endforeach; ?>
           </select>
-          <div class="hint">Picking a cluster fills in its barangays below. You can still edit them.</div>
+          <div class="hint">The cluster's barangays count as the driver's assigned barangays automatically. They are not added to the route stops.</div>
         </div>
 
         <div class="form-group">
@@ -402,8 +416,9 @@ include '../includes/admin_header.php';
         </div>
 
         <div class="form-group">
-          <label>Places <span class="req">*</span> (one per line, in the order they are visited)</label>
+          <label>Route stops <span class="req">*</span> (one per line, in the order the driver visits them)</label>
           <textarea name="places" id="fPlaces" class="form-control" style="min-height:150px;" placeholder="Market&#10;Quezon St.&#10;Highway"></textarea>
+          <div class="hint">These become the driver's checklist. The driver ticks each stop and submits the report to you.</div>
         </div>
 
         <div class="form-group">
@@ -426,8 +441,6 @@ include '../includes/admin_header.php';
 </div>
 
 <script>
-const CLUSTERS = <?= json_encode($clusterMap, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
-let lastAuto = '';
 const $ = id => document.getElementById(id);
 
 function setChecks(name, values) {
@@ -439,15 +452,6 @@ function syncEvery() {
 }
 function toggleEvery(box) {
   document.querySelectorAll('input[name="weeks[]"]').forEach(c => c.checked = box.checked);
-}
-function onClusterChange(sel) {
-  const c = CLUSTERS[sel.value];
-  if (!c) return;
-  const ta = $('fPlaces');
-  if (ta.value.trim() === '' || ta.value === lastAuto) {
-    ta.value = c.barangays;
-    lastAuto = c.barangays;
-  }
 }
 function openModal(e) {
   const edit = !!e;
@@ -464,15 +468,13 @@ function openModal(e) {
   $('fTime').value = edit ? e.time_range : '';
   $('fPlaces').value = edit ? e.places : '';
   $('fNotes').value = edit ? e.notes : '';
-  const c = edit && e.cluster_id ? CLUSTERS[e.cluster_id] : null;
-  lastAuto = c && c.barangays === (edit ? e.places : '') ? c.barangays : '';
   $('scheduleModal').classList.add('open');
 }
 function closeModal() { $('scheduleModal').classList.remove('open'); }
 function validateForm() {
   if (!document.querySelector('input[name="weeks[]"]:checked')) { alert('Pick at least one week.'); return false; }
   if (!document.querySelector('input[name="days[]"]:checked')) { alert('Pick at least one day.'); return false; }
-  if ($('fPlaces').value.trim() === '') { alert('Enter at least one place.'); return false; }
+  if ($('fPlaces').value.trim() === '') { alert('Enter at least one route stop.'); return false; }
   return true;
 }
 $('scheduleModal').addEventListener('click', ev => { if (ev.target === ev.currentTarget) closeModal(); });
