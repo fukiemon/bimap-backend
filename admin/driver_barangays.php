@@ -81,6 +81,19 @@ foreach ($conn->query("SELECT driver_id, barangay FROM driver_coverage")->fetch_
     $manual[(int)$r['driver_id']][] = $r['barangay'];
 }
 
+// Clusters assigned to each driver (all clusters across all of the driver's assignments)
+$driverClusters = [];
+foreach ($conn->query(
+    "SELECT DISTINCT a.driver_id, c.id, c.name
+     FROM schedule_assignment a
+     JOIN schedule_assignment_cluster sc ON sc.assignment_id = a.id
+     JOIN cluster c ON c.id = sc.cluster_id
+     WHERE a.driver_id IS NOT NULL
+     ORDER BY c.id"
+)->fetch_all(MYSQLI_ASSOC) as $r) {
+    $driverClusters[(int)$r['driver_id']][] = $r['name'];
+}
+
 $resCounts = [];
 foreach ($conn->query("SELECT barangay, COUNT(*) AS n FROM resident GROUP BY barangay")->fetch_all(MYSQLI_ASSOC) as $r) {
     $resCounts[$r['barangay']] = (int)$r['n'];
@@ -96,9 +109,10 @@ foreach ($drivers as $d) {
     $m  = array_values(array_intersect($BARANGAYS, $manual[$id] ?? []));
     $t  = array_values(array_intersect($BARANGAYS, $total[$id] ?? []));
     $js[$id] = [
-        'name'    => $d['first_name'] . ' ' . $d['last_name'],
-        'manual'  => $m,
-        'derived' => array_values(array_diff($t, $m)),
+        'name'     => $d['first_name'] . ' ' . $d['last_name'],
+        'manual'   => $m,
+        'derived'  => array_values(array_diff($t, $m)),
+        'clusters' => $driverClusters[$id] ?? [],
     ];
 }
 
@@ -151,8 +165,8 @@ include '../includes/admin_header.php';
     <thead>
       <tr>
         <th class="th">Driver</th>
-        <th class="th">From clusters</th>
-        <th class="th">Assigned here</th>
+        <th class="th">Clusters assigned</th>
+        <th class="th">Barangays assigned</th>
         <th class="th">Action</th>
       </tr>
     </thead>
@@ -167,8 +181,8 @@ include '../includes/admin_header.php';
           <?php if ($d['is_suspended']): ?><span style="color:#d93025;font-size:11px;"> (suspended)</span><?php endif; ?>
         </td>
         <td class="td">
-          <?php foreach ($js[$id]['derived'] as $b): ?><span class="chip chip-b"><?= htmlspecialchars($b) ?></span><?php endforeach; ?>
-          <?php if (!$js[$id]['derived']): ?><span style="color:#bbb;">—</span><?php endif; ?>
+          <?php foreach ($js[$id]['clusters'] as $cn): ?><span class="chip chip-b"><?= htmlspecialchars($cn) ?></span><?php endforeach; ?>
+          <?php if (!$js[$id]['clusters']): ?><span style="color:#bbb;">—</span><?php endif; ?>
         </td>
         <td class="td">
           <?php foreach ($js[$id]['manual'] as $b): ?><span class="chip chip-g"><?= htmlspecialchars($b) ?></span><?php endforeach; ?>
