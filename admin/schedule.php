@@ -265,8 +265,11 @@ include '../includes/admin_header.php';
     </select>
     <button type="submit" class="btn btn-primary">Filter</button>
   </form>
-  <button class="btn btn-primary" onclick="openModal(null)">+ Add Assignment</button>
-</div>
+  div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="driver_barangays.php" class="btn" style="background:#f0f4f8;color:#333;">Driver Barangays</a>
+    <a href="collection_reports.php" class="btn" style="background:#f0f4f8;color:#333;">Collection Reports</a>
+    <button class="btn btn-primary" onclick="openModal(null)">+ Add Assignment</button>
+  </div>
 
 <div class="card" style="overflow-x:auto;">
   <table style="width:100%;border-collapse:collapse;">
