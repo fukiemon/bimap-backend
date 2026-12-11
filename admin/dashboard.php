@@ -90,6 +90,27 @@ $active_admins = $conn->query("
 include '../includes/admin_header.php';
 ?>
 
+<style>
+/* Let both cards shrink instead of pushing the table past the edge */
+.dashboard-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+.dashboard-grid > .card { min-width: 0; }
+@media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+/* Scroll sideways on small screens instead of cutting the table off */
+.dashboard-grid .card-body { overflow-x: auto; }
+
+/* Tighter cells, with real breathing room on the left and right edges */
+.dashboard-grid .data-table th,
+.dashboard-grid .data-table td { padding: 12px 10px; }
+.dashboard-grid .data-table th:first-child,
+.dashboard-grid .data-table td:first-child { padding-left: 20px; }
+.dashboard-grid .data-table th:last-child,
+.dashboard-grid .data-table td:last-child { padding-right: 20px; }
+
+/* View + Resolve sit side by side and wrap if there's no room */
+.row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+</style>
+
 <?php if (isset($_SESSION['success'])): ?>
     <div class="alert alert-success"><?= htmlspecialchars($_SESSION['success']) ?></div>
     <?php unset($_SESSION['success']); ?>
@@ -177,14 +198,16 @@ include '../includes/admin_header.php';
             <td style="font-size:13.5px;"><?= htmlspecialchars($barangay) ?></td>
             <td style="font-size:13.5px;"><?= htmlspecialchars($waste_type) ?></td>
             <td style="font-size:13px;color:#555;white-space:nowrap;"><?= date('M d, Y', strtotime($c['created_at'] ?? 'now')) ?></td>
-            <td style="white-space:nowrap;">
-              <button class="btn btn-sm btn-primary" onclick="viewComplaint(<?= htmlspecialchars(json_encode($c), ENT_QUOTES) ?>)">View</button>
-              <?php if (($c['status'] ?? '') === 'Pending'): ?>
-                <button class="btn btn-sm btn-success" style="margin-left:4px;"
-                        onclick="resolveComplaint(<?= (int)$c['id'] ?>, <?= htmlspecialchars(json_encode($display_name), ENT_QUOTES) ?>)">
-                  Resolve
-                </button>
-              <?php endif; ?>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-sm btn-primary" onclick="viewComplaint(<?= htmlspecialchars(json_encode($c), ENT_QUOTES) ?>)">View</button>
+                <?php if (($c['status'] ?? '') === 'Pending'): ?>
+                  <button class="btn btn-sm btn-success"
+                          onclick="resolveComplaint(<?= (int)$c['id'] ?>, <?= htmlspecialchars(json_encode($display_name), ENT_QUOTES) ?>)">
+                    Resolve
+                  </button>
+                <?php endif; ?>
+              </div>
             </td>
           </tr>
           <?php endforeach; ?>
