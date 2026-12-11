@@ -91,6 +91,18 @@ include '../includes/admin_header.php';
 ?>
 
 <style>
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.toolbar form{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0}
+.toolbar .btn{height:44px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;text-decoration:none}
+.toolbar .form-control{height:44px;margin:0;box-sizing:border-box}
+.toolbar .chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin:0;white-space:nowrap}
+.rt{width:100%;border-collapse:collapse}
+.rt thead tr{border-bottom:2px solid #e0e8f4}
+.th{padding:14px 16px;font-size:12px;font-weight:800;color:#6b7a99;text-align:left;white-space:nowrap;vertical-align:middle}
+.td{padding:14px 16px;vertical-align:middle}
+.rt tbody tr{border-bottom:1px solid #f0f4f8}
+.acts{display:flex;gap:6px;align-items:center}
+.acts form{margin:0}
 .pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
 .pill-ok{background:#e8f5e9;color:#2e7d32}
 .pill-part{background:#fff3cd;color:#856404}
@@ -102,28 +114,31 @@ details summary{cursor:pointer;font-size:12px;color:#1a73e8;font-weight:700}
 
 <?php if ($flash): ?><div class="alert alert-success"><?= htmlspecialchars($flash) ?></div><?php endif; ?>
 
-<form method="GET" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px;">
-  <input type="date" name="date" value="<?= htmlspecialchars($date) ?>" class="form-control" style="max-width:170px;margin:0;">
-  <select name="driver" class="form-control" style="max-width:240px;margin:0;">
-    <option value="0">All drivers</option>
-    <?php foreach ($drivers as $d): ?>
-      <option value="<?= (int)$d['id'] ?>" <?= $driver === (int)$d['id'] ? 'selected' : '' ?>>
-        <?= htmlspecialchars($d['first_name'] . ' ' . $d['last_name']) ?>
-      </option>
-    <?php endforeach; ?>
-  </select>
-  <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin:0;">
-    <input type="checkbox" name="all" value="1" <?= $all ? 'checked' : '' ?>> All dates
-  </label>
-  <button type="submit" class="btn btn-primary">Filter</button>
-</form>
+<div class="toolbar">
+  <form method="GET">
+    <input type="date" name="date" value="<?= htmlspecialchars($date) ?>" class="form-control" style="max-width:170px;">
+    <select name="driver" class="form-control" style="min-width:200px;max-width:240px;">
+      <option value="0">All drivers</option>
+      <?php foreach ($drivers as $d): ?>
+        <option value="<?= (int)$d['id'] ?>" <?= $driver === (int)$d['id'] ? 'selected' : '' ?>>
+          <?= htmlspecialchars($d['first_name'] . ' ' . $d['last_name']) ?>
+        </option>
+      <?php endforeach; ?>
+    </select>
+    <label class="chk">
+      <input type="checkbox" name="all" value="1" <?= $all ? 'checked' : '' ?>> All dates
+    </label>
+    <button type="submit" class="btn btn-primary">Filter</button>
+  </form>
+  <a href="schedule.php" class="btn btn-primary">Back to Schedule</a>
+</div>
 
 <div class="card" style="overflow-x:auto;">
-  <table style="width:100%;border-collapse:collapse;">
+  <table class="rt">
     <thead>
-      <tr style="text-align:left;border-bottom:2px solid #e0e8f4;">
+      <tr>
         <?php foreach (['Date', 'Driver', 'Collection', 'Cluster', 'Stops', 'Submitted', 'Status', 'Actions'] as $h): ?>
-          <th style="padding:12px 16px;font-size:12px;color:#6b7a99;"><?= $h ?></th>
+          <th class="th"><?= $h ?></th>
         <?php endforeach; ?>
       </tr>
     </thead>
@@ -134,12 +149,12 @@ details summary{cursor:pointer;font-size:12px;color:#1a73e8;font-weight:700}
       <?php foreach ($rows as $r):
           $complete = (int)$r['done_count'] === (int)$r['total_count'];
       ?>
-      <tr style="border-bottom:1px solid #f0f4f8;">
-        <td style="padding:12px 16px;vertical-align:top;white-space:nowrap;"><?= htmlspecialchars(date('M d, Y', strtotime($r['submit_date']))) ?></td>
-        <td style="padding:12px 16px;vertical-align:top;font-weight:700;"><?= htmlspecialchars($r['first_name'] . ' ' . $r['last_name']) ?></td>
-        <td style="padding:12px 16px;vertical-align:top;"><?= htmlspecialchars($TYPES[$r['collection_type']] ?? ($r['collection_type'] ?? '—')) ?></td>
-        <td style="padding:12px 16px;vertical-align:top;"><?= htmlspecialchars($r['cluster_name'] ?? '—') ?></td>
-        <td style="padding:12px 16px;vertical-align:top;">
+      <tr>
+        <td class="td" style="white-space:nowrap;"><?= htmlspecialchars(date('M d, Y', strtotime($r['submit_date']))) ?></td>
+        <td class="td" style="font-weight:700;"><?= htmlspecialchars($r['first_name'] . ' ' . $r['last_name']) ?></td>
+        <td class="td"><?= htmlspecialchars($TYPES[$r['collection_type']] ?? ($r['collection_type'] ?? '—')) ?></td>
+        <td class="td"><?= htmlspecialchars($r['cluster_name'] ?? '—') ?></td>
+        <td class="td">
           <span class="pill <?= $complete ? 'pill-ok' : 'pill-part' ?>"><?= (int)$r['done_count'] ?>/<?= (int)$r['total_count'] ?> collected</span>
           <details style="margin-top:6px;">
             <summary>View stops</summary>
@@ -155,29 +170,31 @@ details summary{cursor:pointer;font-size:12px;color:#1a73e8;font-weight:700}
             <?php endif; ?>
           </details>
         </td>
-        <td style="padding:12px 16px;vertical-align:top;white-space:nowrap;font-size:13px;"><?= htmlspecialchars(date('g:i A', strtotime($r['submitted_at']))) ?></td>
-        <td style="padding:12px 16px;vertical-align:top;">
+        <td class="td" style="white-space:nowrap;font-size:13px;"><?= htmlspecialchars(date('g:i A', strtotime($r['submitted_at']))) ?></td>
+        <td class="td">
           <?php if ($r['reviewed_at']): ?>
             <span class="pill pill-rev">Reviewed<?= $r['reviewed_by'] ? ' by ' . htmlspecialchars($r['reviewed_by']) : '' ?></span>
           <?php else: ?>
             <span class="pill pill-new">New</span>
           <?php endif; ?>
         </td>
-        <td style="padding:12px 16px;vertical-align:top;white-space:nowrap;">
-          <?php if (!$r['reviewed_at']): ?>
-          <form method="POST" style="display:inline">
-            <input type="hidden" name="action" value="reviewed">
-            <input type="hidden" name="submission_id" value="<?= (int)$r['id'] ?>">
-            <input type="hidden" name="qs" value="<?= htmlspecialchars($qs) ?>">
-            <button type="submit" class="btn btn-sm btn-success">Mark reviewed</button>
-          </form>
-          <?php endif; ?>
-          <form method="POST" style="display:inline" onsubmit="return confirm('Reopen this report? The driver will be able to edit the stops and submit again.')">
-            <input type="hidden" name="action" value="reopen">
-            <input type="hidden" name="submission_id" value="<?= (int)$r['id'] ?>">
-            <input type="hidden" name="qs" value="<?= htmlspecialchars($qs) ?>">
-            <button type="submit" class="btn btn-sm" style="background:#f0f4f8;color:#333;">Reopen</button>
-          </form>
+        <td class="td" style="white-space:nowrap;">
+          <div class="acts">
+            <?php if (!$r['reviewed_at']): ?>
+            <form method="POST">
+              <input type="hidden" name="action" value="reviewed">
+              <input type="hidden" name="submission_id" value="<?= (int)$r['id'] ?>">
+              <input type="hidden" name="qs" value="<?= htmlspecialchars($qs) ?>">
+              <button type="submit" class="btn btn-sm btn-success">Mark reviewed</button>
+            </form>
+            <?php endif; ?>
+            <form method="POST" onsubmit="return confirm('Reopen this report? The driver will be able to edit the stops and submit again.')">
+              <input type="hidden" name="action" value="reopen">
+              <input type="hidden" name="submission_id" value="<?= (int)$r['id'] ?>">
+              <input type="hidden" name="qs" value="<?= htmlspecialchars($qs) ?>">
+              <button type="submit" class="btn btn-sm" style="background:#f0f4f8;color:#333;">Reopen</button>
+            </form>
+          </div>
         </td>
       </tr>
       <?php endforeach; ?>
