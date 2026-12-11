@@ -4,6 +4,10 @@
 //      for today, whether today's report was already submitted to the admin,
 //      plus the stamp of the last schedule change.
 // Residents have no schedule screen, so they just get an empty list.
+//
+// cluster_name  = all clusters of the assignment, comma separated
+//                 (kept as a single string so the app does not break).
+// cluster_names = the same clusters as a list.
 
 require_once __DIR__ . '/../includes/api_helpers.php';
 
@@ -48,11 +52,26 @@ foreach ($sb->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
     $submitted[(int)$row['assignment_id']] = $row['submitted_at'];
 }
 
+// All clusters of each of this driver's assignments: [assignment_id] => [names]
+$clusterMap = [];
+$cm = $conn->prepare(
+    "SELECT sc.assignment_id, c.name
+     FROM schedule_assignment_cluster sc
+     JOIN cluster c ON c.id = sc.cluster_id
+     JOIN schedule_assignment a ON a.id = sc.assignment_id
+     WHERE a.driver_id = ?
+     ORDER BY c.id"
+);
+$cm->bind_param('i', $driverId);
+$cm->execute();
+foreach ($cm->get_result()->fetch_all(MYSQLI_ASSOC) as $row) {
+    $clusterMap[(int)$row['assignment_id']][] = $row['name'];
+}
+
 $stmt = $conn->prepare(
     "SELECT a.id, a.collection_type, a.weeks, a.days, a.time_range, a.places, a.notes,
-            a.assigned_by, c.name AS cluster_name
+            a.assigned_by
      FROM schedule_assignment a
-     LEFT JOIN cluster c ON c.id = a.cluster_id
      WHERE a.driver_id = ?
      ORDER BY a.id"
 );
@@ -78,10 +97,13 @@ foreach ($stmt->get_result()->fetch_all(MYSQLI_ASSOC) as $r) {
         ];
     }
 
+    $clusterNames = $clusterMap[$id] ?? [];
+
     $items[] = [
         'id'              => $id,
         'collection_type' => $r['collection_type'],
-        'cluster_name'    => $r['cluster_name'],
+        'cluster_name'    => $clusterNames ? implode(', ', $clusterNames) : null,
+        'cluster_names'   => $clusterNames,
         'weeks'           => array_map('intval', array_filter(explode(',', (string)$r['weeks']), 'strlen')),
         'days'            => array_values(array_filter(array_map('trim', explode(',', (string)$r['days'])), 'strlen')),
         'time_range'      => $r['time_range'],
