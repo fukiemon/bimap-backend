@@ -1,3 +1,15 @@
+<?php
+require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/landing_helpers.php';
+
+$S        = landing_settings();
+$menro    = landing_office('menro');
+$agri     = landing_office('agriculture');
+$services = landing_offices('services');
+$hotlines = landing_offices('hotlines');
+$staff    = landing_staff();
+[$featuredNews, $newsList] = landing_news();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -568,13 +580,13 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
       <div class="hero-glow-ring"></div>
       <div class="mayor-card">
         <img
-          src="https://malita.gov.ph/wp-content/uploads/2026/01/mayor-300x296.jpg"
-          alt="Hon. Mayor Benjamin P. Bautista Jr."
+          src="<?= h($S['mayor_photo']) ?>"
+          alt="<?= h($S['mayor_name']) ?>"
           class="mayor-photo"
           onerror="this.src='https://malita.gov.ph/wp-content/uploads/2023/01/official_seal-min.png'; this.style.borderRadius='50%';"
         >
-        <div class="mayor-card-name">Hon. Benjamin P. Bautista Jr.</div>
-        <div class="mayor-card-title">Municipal Mayor of Malita</div>
+        <div class="mayor-card-name"><?= h($S['mayor_name']) ?></div>
+        <div class="mayor-card-title"><?= h($S['mayor_title']) ?></div>
         <div class="mayor-seal">
           <img src="https://malita.gov.ph/wp-content/uploads/2023/01/official_seal-min.png" alt="Malita Seal" style="width:40px;height:40px;object-fit:contain;border-radius:50%;" onerror="this.parentElement.innerHTML='🏛️';">
         </div>
@@ -598,7 +610,7 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
       <div class="lgu-text">
         <div class="lgu-label">Official Platform of</div>
         <div class="lgu-name">Local Government Unit of Malita</div>
-        <div class="lgu-loc">📍 Barangay Poblacion, Malita, Davao Occidental 8012</div>
+        <div class="lgu-loc">📍 <?= h($S['hall_address']) ?></div>
       </div>
     </div>
     <div class="lgu-divider"></div>
@@ -686,14 +698,15 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
             <div class="icon"><i class="fa-solid fa-seedling"></i></div>
             <div>
               <strong>Agriculture &amp; Livelihood</strong>
-              Active programs through the Municipal Agriculturist's Office (0975 212 6926), including the National Soil Health Program (NSHP) for science-based farming.
+              Active programs through the Municipal Agriculturist's Office (<?= h($agri['phone']) ?>), including the National Soil Health Program (NSHP) for science-based farming.
             </div>
           </li>
           <li>
             <div class="icon"><i class="fa-solid fa-leaf"></i></div>
             <div>
               <strong>Environment &amp; Natural Resources (MENRO)</strong>
-              The MENRO is mandated under RA 7160 to conserve, preserve, and protect the environment and natural resources of the Municipality. Led by Roberto A. Daligdig, the office promotes ecological balance and environmental protection through community education and sustainable resource management. Contact: <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=menro@malita.gov.ph" target="_blank" rel="noopener" style="color:var(--blue);">menro@malita.gov.ph</a>
+              The MENRO is mandated under RA 7160 to conserve, preserve, and protect the environment and natural resources of the Municipality. Led by <?= h($S['menro_head_name']) ?>, the office promotes ecological balance and environmental protection through community education and sustainable resource management.
+              <?php if ($menro['email'] !== ''): ?>Contact: <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=<?= h(urlencode($menro['email'])) ?>" target="_blank" rel="noopener" style="color:var(--blue);"><?= h($menro['email']) ?></a><?php endif; ?>
             </div>
           </li>
         </ul>
@@ -707,24 +720,13 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
 <div class="mayor-section">
   <div class="mayor-section-inner">
     <div class="mayor-photo-wrap fade-up">
-      <img
-        src="https://malita.gov.ph/wp-content/uploads/2026/01/mayor-300x296.jpg"
-        alt="Hon. Mayor Benjamin P. Bautista Jr."
-        class="mayor-full-photo"
-        onerror="this.style.display='none';"
-      >
+      <img src="<?= h($S['mayor_photo']) ?>" alt="<?= h($S['mayor_name']) ?>" class="mayor-full-photo" onerror="this.style.display='none';">
     </div>
     <div class="mayor-details fade-up">
       <div class="mayor-eyebrow">Message from the Mayor</div>
-      <div class="mayor-name">Hon. Benjamin P. Bautista Jr.</div>
+      <div class="mayor-name"><?= h($S['mayor_name']) ?></div>
       <div class="mayor-pos">Municipal Mayor · Malita, Davao Occidental</div>
-      <p class="mayor-desc">
-        The Municipality of Malita is committed to delivering responsive, transparent, and
-        people-centered governance. Through BiMAP, we bring barangay services closer to every
-        resident enabling faster complaint resolution, real-time community updates, and
-        improved coordination across all our barangays. Together, we build a stronger and more
-        connected Malita.
-      </p>
+      <p class="mayor-desc"><?= nl2br(h($S['mayor_message'])) ?></p>
     </div>
   </div>
 </div>
@@ -734,49 +736,30 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
   <div class="menro-section-inner">
     <!-- Department Head -->
     <div class="fade-up" style="text-align:center;">
-      <img
-        src="https://malita.gov.ph/wp-content/uploads/2022/07/roberto-daligdig-min-150x150.png"
-        alt="Roberto A. Daligdig"
-        class="menro-head-photo"
-        onerror="this.style.display='none';"
-      >
-      <div class="menro-head-name">Roberto A. Daligdig</div>
-      <div class="menro-head-pos">Municipal Environment &amp; Natural Resources Officer</div>
+      <?php if ($S['menro_head_photo'] !== ''): ?>
+      <img src="<?= h($S['menro_head_photo']) ?>" alt="<?= h($S['menro_head_name']) ?>" class="menro-head-photo" onerror="this.style.display='none';">
+      <?php endif; ?>
+      <div class="menro-head-name"><?= h($S['menro_head_name']) ?></div>
+      <div class="menro-head-pos"><?= h($S['menro_head_title']) ?></div>
 
       <div class="menro-hours" style="margin: 18px auto 0; width: fit-content;">
         <i class="fa-solid fa-clock"></i>
-        Mon – Fri &nbsp;|&nbsp; 8:00 AM – 5:00 PM
+        <?= h($S['menro_hours']) ?>
       </div>
 
+      <?php if ($staff): ?>
       <div style="margin-top: 20px;">
         <div style="font-size:11px;font-weight:800;color:#2e7d32;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;">Department Staff</div>
         <div class="menro-staff-grid" style="justify-content:center;">
+          <?php foreach ($staff as $m): ?>
           <div class="menro-staff-pill">
-            <img src="https://malita.gov.ph/wp-content/uploads/2022/09/ian-senires-min.png" alt="Ian R. Señires" onerror="this.style.display='none';">
-            <span><span>Ian R. Señires</span><span class="pill-role">Admin Assistant II</span></span>
+            <?php if ($m['photo_url'] !== ''): ?><img src="<?= h($m['photo_url']) ?>" alt="<?= h($m['name']) ?>" onerror="this.style.display='none';"><?php endif; ?>
+            <span><span><?= h($m['name']) ?></span><span class="pill-role"><?= h($m['role']) ?></span></span>
           </div>
-          <div class="menro-staff-pill">
-            <img src="https://malita.gov.ph/wp-content/uploads/2022/09/patricio-abanid-jr-min.png" alt="Patricio B. Abanid Jr." onerror="this.style.display='none';">
-            <span><span>Patricio B. Abanid Jr.</span><span class="pill-role">EMS II</span></span>
-          </div>
-          <div class="menro-staff-pill">
-            <img src="https://malita.gov.ph/wp-content/uploads/2022/09/hannah-villaber-min.png" alt="Hannah Villaber" onerror="this.style.display='none';">
-            <span><span>Hannah Villaber</span><span class="pill-role">Admin Aide II</span></span>
-          </div>
-          <div class="menro-staff-pill">
-            <img src="https://malita.gov.ph/wp-content/uploads/2022/09/nestor-luna-jr-min.png" alt="Nestor E. Luna Jr." onerror="this.style.display='none';">
-            <span><span>Nestor E. Luna Jr.</span><span class="pill-role">Forest Ranger</span></span>
-          </div>
-          <div class="menro-staff-pill">
-            <img src="https://malita.gov.ph/wp-content/uploads/2022/09/nixon-john-mamolo-min.png" alt="Nixon John S. Mamolo" onerror="this.style.display='none';">
-            <span><span>Nixon John S. Mamolo</span><span class="pill-role">Job Order</span></span>
-          </div>
-          <div class="menro-staff-pill">
-            <img src="https://malita.gov.ph/wp-content/uploads/2022/09/jeharlene-maonio-min.png" alt="Jeharlene S. Maonio" onerror="this.style.display='none';">
-            <span><span>Jeharlene S. Maonio</span><span class="pill-role">Job Order</span></span>
-          </div>
+          <?php endforeach; ?>
         </div>
       </div>
+      <?php endif; ?>
     </div>
 
     <!-- Vision, Mission, Mandate -->
@@ -793,17 +776,14 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
       <div class="menro-visionmission">
         <div class="menro-vm-card">
           <h4>🌿 Vision</h4>
-          <p>
-            To have a clean and safe environment and be the model contributor in protecting
-            the environment and natural resources of the municipality.
-          </p>
+          <p><?= h($S['menro_vision']) ?></p>
         </div>
         <div class="menro-vm-card">
           <h4>🎯 Mission</h4>
           <ul>
-            <li>Sustain management, conserve, preserve, and protect the environment and natural resources of the Municipality.</li>
-            <li>Create an environment-friendly and sustainable ecological balance.</li>
-            <li>Encourage and educate individuals to maintain a lively, healthy community and participate in environmental protection programs.</li>
+            <?php foreach (preg_split('/\R/', trim($S['menro_mission'])) as $line): if (trim($line) === '') continue; ?>
+            <li><?= h($line) ?></li>
+            <?php endforeach; ?>
           </ul>
         </div>
       </div>
@@ -815,13 +795,17 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
         <a href="https://malita.gov.ph/directory/municipal-environment-and-natural-resources-office/" target="_blank" rel="noopener" class="btn-hero secondary" style="font-size:13px;padding:10px 20px;background:rgba(46,125,50,0.1);border-color:rgba(46,125,50,0.4);color:#2e7d32;">
           <i class="fa-solid fa-users"></i> MENRO Staff Directory
         </a>
+        <?php if ($menro['email'] !== ''): ?>
         <div style="font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;">
           <i class="fa-solid fa-envelope" style="color:#2e7d32;"></i>
-          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=menro@malita.gov.ph" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none;">menro@malita.gov.ph</a>
+          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=<?= h(urlencode($menro['email'])) ?>" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none;"><?= h($menro['email']) ?></a>
         </div>
+        <?php endif; ?>
+        <?php if ($menro['phone'] !== ''): ?>
         <div style="font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;">
-          <i class="fa-solid fa-phone" style="color:#2e7d32;"></i> 0942 745 4941
+          <i class="fa-solid fa-phone" style="color:#2e7d32;"></i> <?= h($menro['phone']) ?>
         </div>
+        <?php endif; ?>
       </div>
     </div>
   </div>
@@ -877,55 +861,15 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
     <p class="section-desc fade-up">Access key government services from the Municipality of Malita, now integrated through the BiMAP platform.</p>
 
     <div class="services-grid">
+      <?php foreach ($services as $o): ?>
       <div class="service-card fade-up">
-        <div class="service-icon-wrap"><i class="fa-solid fa-file-contract"></i></div>
-        <div class="service-title">Civil Registry</div>
-        <div class="service-desc">Birth, death, and marriage certificates through the Municipal Civil Registrar's Office.</div>
-        <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> 0948 645 4011</div>
+        <div class="service-icon-wrap"><i class="fa-solid <?= h($o['service_icon']) ?>"></i></div>
+        <div class="service-title"><?= h($o['service_title']) ?></div>
+        <div class="service-desc"><?= h($o['service_desc']) ?></div>
+        <?php if ($o['email'] !== ''): ?><div class="service-phone"><i class="fa-solid fa-envelope fa-xs"></i> <?= h($o['email']) ?></div><?php endif; ?>
+        <?php if ($o['phone'] !== ''): ?><div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> <?= h($o['phone']) ?></div><?php endif; ?>
       </div>
-      <div class="service-card fade-up">
-        <div class="service-icon-wrap"><i class="fa-solid fa-heart-pulse"></i></div>
-        <div class="service-title">Health &amp; Welfare</div>
-        <div class="service-desc">Medical services and social welfare programs from the Municipal Health Office and MSWDO.</div>
-        <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> MSWDO: 0946 252 4476</div>
-      </div>
-      <div class="service-card fade-up">
-        <div class="service-icon-wrap"><i class="fa-solid fa-store"></i></div>
-        <div class="service-title">Business Permits (BOSS)</div>
-        <div class="service-desc">Business registration and licensing through the Business Permit &amp; Licensing Office.</div>
-        <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> 082 272 8497</div>
-      </div>
-      <div class="service-card fade-up">
-        <div class="service-icon-wrap"><i class="fa-solid fa-shield-halved"></i></div>
-        <div class="service-title">Peace &amp; Order / DRRM</div>
-        <div class="service-desc">Community safety, disaster risk reduction managed by the MDRRMO.</div>
-        <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> 0946 635 3208</div>
-      </div>
-      <div class="service-card fade-up">
-        <div class="service-icon-wrap"><i class="fa-solid fa-tractor"></i></div>
-        <div class="service-title">Agriculture (NSHP)</div>
-        <div class="service-desc">Soil health programs, crop support, and science-based farming through the Municipal Agriculturist's Office.</div>
-        <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> 0975 212 6926</div>
-      </div>
-      <div class="service-card fade-up">
-        <div class="service-icon-wrap"><i class="fa-solid fa-hard-hat"></i></div>
-        <div class="service-title">Engineering Office</div>
-        <div class="service-desc">Infrastructure, public works, and construction permits through the Municipal Engineer's Office.</div>
-        <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> 0917 136 6021</div>
-      </div>
-      <div class="service-card fade-up">
-        <div class="service-icon-wrap"><i class="fa-solid fa-leaf"></i></div>
-        <div class="service-title">Environment &amp; Natural Resources (MENRO)</div>
-        <div class="service-desc">Environmental conservation, natural resource management, and ecological protection under RA 7160. Led by Roberto A. Daligdig. Open Mon–Fri, 8 AM–5 PM.</div>
-        <div class="service-phone"><i class="fa-solid fa-envelope fa-xs"></i> menro@malita.gov.ph</div>
-        <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> 0942 745 4941</div>
-      </div>
-      <div class="service-card fade-up">
-        <div class="service-icon-wrap"><i class="fa-solid fa-calculator"></i></div>
-        <div class="service-title">Treasury &amp; Budget</div>
-        <div class="service-desc">Tax collection, financial services, and budget administration from the Municipal Treasurer's Office.</div>
-        <div class="service-phone"><i class="fa-solid fa-phone fa-xs"></i> 0946 920 6895</div>
-      </div>
+      <?php endforeach; ?>
     </div>
   </div>
 </section>
@@ -938,51 +882,32 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
     <p class="section-desc fade-up">Stay up to date with official news, government programs, and community events from the Municipality of Malita.</p>
 
     <div class="news-grid fade-up">
+      <?php if ($featuredNews): ?>
       <div class="news-featured">
+        <?php if ($featuredNews['image_url'] !== ''): ?>
         <div class="news-featured-img">
-          <img
-            src="https://malita.gov.ph/wp-content/uploads/2023/11/406213301_310320175226464_4976625529918898121_n-300x225.jpg"
-            alt="16th Gaginaway Festival"
-            onerror="this.parentElement.style.background='linear-gradient(135deg,#0d47a1,#1a73e8)'; this.parentElement.style.display='flex'; this.parentElement.style.alignItems='center'; this.parentElement.style.justifyContent='center'; this.parentElement.style.fontSize='64px'; this.outerHTML='📢';"
-          >
+          <img src="<?= h($featuredNews['image_url']) ?>" alt="<?= h($featuredNews['title']) ?>" onerror="this.parentElement.style.display='none';">
         </div>
+        <?php endif; ?>
         <div class="news-featured-body">
-          <span class="news-tag">Agriculture</span>
-          <div class="news-title">Mobile Soil Laboratory (MSL) Exit Conference in Davao Occidental</div>
-          <div class="news-excerpt">
-            The successful conduct of the MSL Exit Conference marks a meaningful step forward in strengthening
-            soil health management and science-based agriculture in our province. Updated soil analysis results
-            and soil health maps were formally turned over to LGUs, agricultural technicians, and farmers through
-            the National Soil Health Program (NSHP).
-          </div>
+          <span class="news-tag"><?= h($featuredNews['tag']) ?></span>
+          <div class="news-title"><?= h($featuredNews['title']) ?></div>
+          <div class="news-excerpt"><?= nl2br(h($featuredNews['excerpt'])) ?></div>
           <div class="news-meta">
-            <span><i class="fa-regular fa-calendar"></i> January 30, 2026</span>
-            <span><i class="fa-solid fa-tag"></i> Community</span>
+            <span><i class="fa-regular fa-calendar"></i> <?= h($featuredNews['news_date']) ?></span>
           </div>
         </div>
       </div>
+      <?php endif; ?>
 
       <div class="news-list">
+        <?php foreach ($newsList as $n): ?>
         <div class="news-item">
-          <div class="news-item-tag">📣 Community Notice</div>
-          <div class="news-item-title">Notice to the Public — Lost Official Receipts (AF No. 51) — Municipal Treasurer's Office</div>
-          <div class="news-item-date"><i class="fa-regular fa-calendar"></i> May 4, 2026</div>
+          <div class="news-item-tag"><?= h($n['tag']) ?></div>
+          <div class="news-item-title"><?= h($n['title']) ?></div>
+          <div class="news-item-date"><i class="fa-regular fa-calendar"></i> <?= h($n['news_date']) ?></div>
         </div>
-        <div class="news-item">
-          <div class="news-item-tag">🏅 Sports</div>
-          <div class="news-item-title">Davao Occidental Provincial Athletic Association Meet 2026</div>
-          <div class="news-item-date"><i class="fa-regular fa-calendar"></i> January 29, 2026</div>
-        </div>
-        <div class="news-item">
-          <div class="news-item-tag">🏪 Business</div>
-          <div class="news-item-title">Business One Stop Shop (BOSS) 2026 — Registration Period Open</div>
-          <div class="news-item-date"><i class="fa-regular fa-calendar"></i> January 26, 2026</div>
-        </div>
-        <div class="news-item">
-          <div class="news-item-tag">🏆 Awards</div>
-          <div class="news-item-title">Call for Applications — 2026 Presidential Filipinnovation Awards (PFA)</div>
-          <div class="news-item-date"><i class="fa-regular fa-calendar"></i> February 2026</div>
-        </div>
+        <?php endforeach; ?>
       </div>
     </div>
   </div>
@@ -1033,61 +958,22 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
         </p>
 
         <div class="hotlines-grid fade-up">
+          <?php foreach ($hotlines as $o): ?>
           <div class="hotline-card">
-            <div class="hc-icon red"><i class="fa-solid fa-fire"></i></div>
+            <div class="hc-icon <?= h($o['hotline_color']) ?>"><i class="fa-solid <?= h($o['hotline_icon']) ?>"></i></div>
             <div class="hc-body">
-              <div class="hc-label">Emergency</div>
-              <div class="hc-name">BFP Malita Sub-Station</div>
-              <div class="hc-num">0995-172-7950</div>
-              <div class="hc-num">0929-255-4690</div>
+              <div class="hc-label"><?= h($o['hotline_label']) ?></div>
+              <div class="hc-name"><?= h($o['hotline_name']) ?></div>
+              <?php if ($o['phone'] !== ''): ?><div class="hc-num"><?= h($o['phone']) ?></div><?php endif; ?>
+              <?php if ($o['phone2'] !== ''): ?><div class="hc-num"><?= h($o['phone2']) ?></div><?php endif; ?>
+              <?php if ($o['email'] !== ''): ?><div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;"><?= h($o['email']) ?></div><?php endif; ?>
             </div>
           </div>
-          <div class="hotline-card">
-            <div class="hc-icon blue"><i class="fa-solid fa-shield-halved"></i></div>
-            <div class="hc-body">
-              <div class="hc-label">Security</div>
-              <div class="hc-name">Malita Police Station</div>
-              <div class="hc-num">0956-365-0217</div>
-              <div class="hc-num">0919-787-3986</div>
-            </div>
-          </div>
-          <div class="hotline-card">
-            <div class="hc-icon orange"><i class="fa-solid fa-house-flood-water"></i></div>
-            <div class="hc-body">
-              <div class="hc-label">Disaster</div>
-              <div class="hc-name">MDRRMO</div>
-              <div class="hc-num">0946 635 3208</div>
-            </div>
-          </div>
-          <div class="hotline-card">
-            <div class="hc-icon green"><i class="fa-solid fa-truck-medical"></i></div>
-            <div class="hc-body">
-              <div class="hc-label">Social Welfare</div>
-              <div class="hc-name">MSWDO Office</div>
-              <div class="hc-num">0946 252 4476</div>
-            </div>
-          </div>
-          <div class="hotline-card">
-            <div class="hc-icon purple"><i class="fa-solid fa-person-digging"></i></div>
-            <div class="hc-body">
-              <div class="hc-label">Infrastructure</div>
-              <div class="hc-name">Engineering Office</div>
-              <div class="hc-num">0917 136 6021</div>
-            </div>
-          </div>
-          <div class="hotline-card">
-            <div class="hc-icon teal"><i class="fa-solid fa-leaf"></i></div>
-            <div class="hc-body">
-              <div class="hc-label">Environment</div>
-              <div class="hc-name">MENRO Office</div>
-              <div class="hc-num">0942 745 4941</div>
-              <div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;">menro@malita.gov.ph</div>
-            </div>
-          </div>
+          <?php endforeach; ?>
         </div>
         <p style="margin-top:16px;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.6;">
           <strong style="color:var(--text);">National Emergency Hotline: 911.</strong>
-          Office numbers as of December 2026. Please confirm with the LGU if a line does not connect.
+          <?php if ($S['contacts_as_of'] !== ''): ?>Office numbers as of <?= h($S['contacts_as_of']) ?>. <?php endif; ?>Please confirm with the LGU if a line does not connect.
         </p>
 
         <div class="fade-up" style="margin-top:28px;">
@@ -1117,27 +1003,23 @@ footer { background: #060e1c; color: rgba(255,255,255,0.7); padding: 48px 40px 2
 
         <div class="contact-block">
           <h3>📍 Municipal Hall of Malita</h3>
-          <p>Barangay Poblacion, Malita, Davao Occidental 8012</p>
+          <p><?= h($S['hall_address']) ?></p>
           <div class="contact-detail">
             <i class="fa-solid fa-globe"></i>
             malita.gov.ph
           </div>
-          <div class="contact-detail">
-            <i class="fa-solid fa-envelope"></i>
-            info@malita.gov.ph
-          </div>
-          <div class="contact-detail">
-            <i class="fa-solid fa-phone"></i>
-            Vice Mayor's Office: 0938 919 3607
-          </div>
-          <div class="contact-detail">
-            <i class="fa-solid fa-phone"></i>
-            Admin Office: 0916 116 1786
-          </div>
-          <div class="contact-detail">
-            <i class="fa-solid fa-leaf"></i>
-            MENRO: 0942 745 4941
-          </div>
+          <?php if ($S['hall_email'] !== ''): ?>
+          <div class="contact-detail"><i class="fa-solid fa-envelope"></i> <?= h($S['hall_email']) ?></div>
+          <?php endif; ?>
+          <?php if ($S['vice_mayor_phone'] !== ''): ?>
+          <div class="contact-detail"><i class="fa-solid fa-phone"></i> Vice Mayor's Office: <?= h($S['vice_mayor_phone']) ?></div>
+          <?php endif; ?>
+          <?php if ($S['admin_office_phone'] !== ''): ?>
+          <div class="contact-detail"><i class="fa-solid fa-phone"></i> Admin Office: <?= h($S['admin_office_phone']) ?></div>
+          <?php endif; ?>
+          <?php if ($menro['phone'] !== ''): ?>
+          <div class="contact-detail"><i class="fa-solid fa-leaf"></i> MENRO: <?= h($menro['phone']) ?></div>
+          <?php endif; ?>
         </div>
 
       </div>
