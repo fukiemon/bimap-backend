@@ -2,6 +2,7 @@
 session_start();
 require_once '../includes/db.php';
 requireAdminLogin(); // before ANY handling below
+require_once '../includes/push.php';
 
 $page_title = 'Collection Schedule';
 $active_nav = 'schedule';
@@ -46,12 +47,20 @@ function log_activity($conn, $text) {
     $s->execute();
 }
 
-// Stamps the driver so their app shows the "schedule updated" badge.
-function notify_driver($conn, $driverId) {
+// Stamps the driver so their app shows the "schedule updated" badge, and sends
+// a push notification (with sound) to the driver's phone. A push failure never
+// breaks this page.
+function notify_driver($conn, $driverId, $title = 'Schedule updated', $body = 'Your collection schedule was changed. Open BiMAP to see it.') {
     if (!$driverId) return;
     $s = $conn->prepare("UPDATE driver SET schedule_updated_at = NOW() WHERE id = ?");
     $s->bind_param('i', $driverId);
     $s->execute();
+
+    try {
+        pushToUser($conn, 'driver', (int)$driverId, $title, mb_strimwidth((string)$body, 0, 120, '…'), ['type' => 'schedule']);
+    } catch (Throwable $e) {
+        error_log('schedule push failed: ' . $e->getMessage());
+    }
 }
 
 // Name of the logged-in admin, saved on the assignment so the driver app can
@@ -187,7 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $s->execute();
             $newId = $conn->insert_id;
             save_clusters($conn, $newId, $d['cluster_ids']);
-            notify_driver($conn, $d['driver_id']);
+            notify_driver($conn, $d['driver_id'], 'New schedule assignment', summary($TYPES, $d, $cName));
             log_activity($conn, 'Schedule assignment added: ' . summary($TYPES, $d, $cName));
             $_SESSION['flash'] = 'Assignment added.' . ($d['driver_id'] ? ' The driver will be notified.' : '');
             $overlaps = find_overlaps($conn, $d['driver_id'], $d['weeks'], $d['days'], $newId);
@@ -209,8 +218,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $s->execute();
             save_clusters($conn, $id, $d['cluster_ids']);
             // Notify the new driver AND the previous one (if it moved).
-            notify_driver($conn, $d['driver_id']);
-            if ($old['driver_id'] && (int)$old['driver_id'] !== (int)$d['driver_id']) notify_driver($conn, (int)$old['driver_id']);
+            notify_driver($conn, $d['driver_id'], 'Schedule updated', summary($TYPES, $d, $cName));
+            if ($old['driver_id'] && (int)$old['driver_id'] !== (int)$d['driver_id']) {
+                notify_driver($conn, (int)$old['driver_id'], 'Schedule changed', 'An assignment was removed from your schedule. Open BiMAP to see it.');
+            }
             log_activity($conn, 'Schedule assignment updated: ' . summary($TYPES, $d, $cName));
             $_SESSION['flash'] = 'Assignment updated.' . ($d['driver_id'] ? ' The driver will be notified.' : '');
             $overlaps = find_overlaps($conn, $d['driver_id'], $d['weeks'], $d['days'], $id);
@@ -238,7 +249,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $s = $conn->prepare("DELETE FROM schedule_assignment WHERE id = ?");
             $s->bind_param('i', $id);
             $s->execute();
-            notify_driver($conn, (int)$old['driver_id']);
+            notify_driver($conn, (int)$old['driver_id'], 'Schedule changed', 'An assignment was removed from your schedule. Open BiMAP to see it.');
             log_activity($conn, "Schedule assignment #$id deleted");
             $_SESSION['flash'] = 'Assignment deleted.';
         }
