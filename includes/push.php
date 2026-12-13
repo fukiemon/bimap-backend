@@ -6,8 +6,14 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use Kreait\Firebase\Factory;
+use Kreait\Firebase\Messaging\AndroidConfig;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Notification;
+
+// Must be EXACTLY the same id the Flutter app uses when it creates the
+// notification channel (the channel is what makes the phone play the sound).
+// If you ever change the sound settings in the app, change this id in both places.
+if (!defined('PUSH_CHANNEL_ID')) define('PUSH_CHANNEL_ID', 'bimap_alerts_v2');
 
 /** Builds the Firebase messaging client once. Returns null if no credentials are set up. */
 function firebase_messaging() {
@@ -37,6 +43,24 @@ function firebase_messaging() {
 
     $messaging = (new Factory)->withServiceAccount($credentials)->createMessaging();
     return $messaging;
+}
+
+/**
+ * Android settings that make the phone ring: high priority so it wakes the
+ * device even when the app is closed, plus the sound channel the app created.
+ */
+function push_android_config(): AndroidConfig {
+    return AndroidConfig::fromArray([
+        'priority' => 'high',
+        'ttl'      => '3600s', // drop it if the phone stays offline for over an hour
+        'notification' => [
+            'channel_id'            => PUSH_CHANNEL_ID,
+            'sound'                 => 'default',
+            'default_sound'         => true,
+            'notification_priority' => 'PRIORITY_MAX',
+            'visibility'            => 'PUBLIC',
+        ],
+    ]);
 }
 
 /** All saved phone tokens for a user type, or for one specific user. */
@@ -73,7 +97,7 @@ function sendPush(mysqli $conn, array $tokens, string $title, string $body, arra
         $message = CloudMessage::new()
             ->withNotification(Notification::create($title, $body))
             ->withData($data)
-            ->withHighestPossiblePriority();
+            ->withAndroidConfig(push_android_config());
 
         foreach (array_chunk($tokens, 500) as $chunk) {
             $report = $messaging->sendMulticast($message, $chunk);
