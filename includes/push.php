@@ -13,7 +13,7 @@ use Kreait\Firebase\Messaging\Notification;
 // Must be EXACTLY the same id the Flutter app uses when it creates the
 // notification channel (the channel is what makes the phone play the sound).
 // If you ever change the sound settings in the app, change this id in both places.
-if (!defined('PUSH_CHANNEL_ID')) define('PUSH_CHANNEL_ID', 'bimap_alerts_v3');
+if (!defined('PUSH_CHANNEL_ID')) define('PUSH_CHANNEL_ID', 'bimap_alerts_v4');
 
 /** Builds the Firebase messaging client once. Returns null if no credentials are set up. */
 function firebase_messaging() {
