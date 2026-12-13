@@ -61,7 +61,7 @@ if (!$tokens) {
     exit;
 }
 
-echo "\n== 3. Sending a test push ==\n";
+echo "\n== 3. Sending a test push (sound channel: " . PUSH_CHANNEL_ID . ") ==\n";
 try {
     $messaging = firebase_messaging();
     if (!$messaging) {
@@ -72,8 +72,8 @@ try {
         $label = '...' . substr($t, -8);
         try {
             $msg = CloudMessage::withTarget('token', $t)
-                ->withNotification(Notification::create('BiMAP test', 'If you see this, push works.'))
-                ->withHighestPossiblePriority();
+                ->withNotification(Notification::create('BiMAP test', 'If you hear a sound, push works.'))
+                ->withAndroidConfig(push_android_config());
             $messaging->send($msg);
             echo "token $label: SENT OK (Firebase accepted it)\n";
         } catch (Throwable $e) {
