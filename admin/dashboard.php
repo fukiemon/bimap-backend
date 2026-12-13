@@ -28,10 +28,9 @@ if (isset($_POST['resolve_id'])) {
 
         // Push notification to the resident who filed the complaint
         if (!empty($complaint['resident_id'])) {
-            pushToUser(
+            send_push(
                 $conn,
-                'resident',
-                (int)$complaint['resident_id'],
+                tokens_for($conn, 'resident', (int)$complaint['resident_id']),
                 'Complaint resolved',
                 $notes !== '' ? $notes : 'Your complaint has been resolved.',
                 ['type' => 'complaint_resolved', 'complaint_id' => $id]
@@ -64,8 +63,7 @@ $complaints = $conn->query("
     LIMIT 3
 ")->fetch_all(MYSQLI_ASSOC);
 
-// The card shows as many as fit; "View more" opens the full list (latest 30).
-$activities    = $conn->query("SELECT * FROM activity_log ORDER BY created_at DESC LIMIT 30")->fetch_all(MYSQLI_ASSOC);
+$activities    = $conn->query("SELECT * FROM activity_log ORDER BY created_at DESC LIMIT 8")->fetch_all(MYSQLI_ASSOC);
 $announcements = $conn->query("SELECT * FROM announcement ORDER BY created_at DESC LIMIT 3")->fetch_all(MYSQLI_ASSOC);
 
 // Label from minutes since last activity (NULL = never seen)
@@ -94,7 +92,7 @@ include '../includes/admin_header.php';
 
 <style>
 /* Let both cards shrink instead of pushing the table past the edge */
-.dashboard-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: stretch; }
+.dashboard-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 .dashboard-grid > .card { min-width: 0; }
 @media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } }
 
@@ -111,38 +109,6 @@ include '../includes/admin_header.php';
 
 /* View + Resolve sit side by side and wrap if there's no room */
 .row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-
-/* ---- Recent Activities: same height as Recent Complaints, with "View more" ---- */
-.activities-card {
-  display: flex;
-  flex-direction: column;
-  contain: size;            /* the card never makes the row taller than Recent Complaints */
-}
-.activities-wrap {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-.activities-wrap .card-body {
-  height: 100%;
-  overflow: hidden;
-}
-/* Soft fade + button, only shown when the list is longer than the card */
-.activities-more {
-  display: none;
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  padding: 36px 0 12px;
-  justify-content: center;
-  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff 60%);
-}
-.activities-card.is-clipped .activities-more { display: flex; }
-
-/* On narrow screens the cards stack, so give the list a fixed height instead */
-@media (max-width: 1100px) {
-  .activities-card { contain: none; height: 380px; }
-}
 </style>
 
 <?php if (isset($_SESSION['success'])): ?>
@@ -250,31 +216,22 @@ include '../includes/admin_header.php';
     </div>
   </div>
 
-  <!-- Recent Activities (same height as Recent Complaints) -->
-  <div class="card activities-card" id="activitiesCard">
+  <!-- Recent Activities -->
+  <div class="card">
     <div class="card-header"><h2>Recent Activities</h2></div>
-    <div class="activities-wrap">
-      <div class="card-body" id="activitiesBody">
-        <?php if (!$activities): ?>
-          <div class="activity-time" style="padding:8px 0;">No activities yet.</div>
-        <?php endif; ?>
-        <?php foreach ($activities as $a): ?>
-        <div class="activity-item">
-          <div class="activity-bell">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#1a73e8"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-          </div>
-          <div style="flex:1;min-width:0;">
-            <div class="activity-text"><?= htmlspecialchars($a['action'] ?? 'System activity') ?></div>
-            <div class="activity-time"><?= timeAgo($a['created_at'] ?? date('Y-m-d H:i:s')) ?></div>
-          </div>
-          <a href="complaints.php" class="btn-view">View →</a>
+    <div class="card-body">
+      <?php foreach ($activities as $a): ?>
+      <div class="activity-item">
+        <div class="activity-bell">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#1a73e8"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
         </div>
-        <?php endforeach; ?>
+        <div style="flex:1;min-width:0;">
+          <div class="activity-text"><?= htmlspecialchars($a['action'] ?? 'System activity') ?></div>
+          <div class="activity-time"><?= timeAgo($a['created_at'] ?? date('Y-m-d H:i:s')) ?></div>
+        </div>
+        <a href="complaints.php" class="btn-view">View →</a>
       </div>
-      <!-- Shown by the script only when the list is longer than the card -->
-      <div class="activities-more" id="activitiesMore">
-        <button type="button" class="btn btn-primary btn-sm" onclick="openActivitiesModal()">View more</button>
-      </div>
+      <?php endforeach; ?>
     </div>
   </div>
 </div>
@@ -342,29 +299,6 @@ include '../includes/admin_header.php';
     <div class="modal-body" id="viewModalBody"></div>
     <div class="modal-footer">
       <button type="button" class="btn" onclick="closeViewModal()">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- ALL ACTIVITIES MODAL ("View more") -->
-<div class="modal-overlay" id="activitiesModal">
-  <div class="modal" style="max-width:560px;">
-    <div class="modal-header">All Recent Activities</div>
-    <div class="modal-body" style="max-height:65vh;overflow-y:auto;">
-      <?php foreach ($activities as $a): ?>
-      <div class="activity-item">
-        <div class="activity-bell">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="#1a73e8"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-        </div>
-        <div style="flex:1;min-width:0;">
-          <div class="activity-text"><?= htmlspecialchars($a['action'] ?? 'System activity') ?></div>
-          <div class="activity-time"><?= timeAgo($a['created_at'] ?? date('Y-m-d H:i:s')) ?></div>
-        </div>
-      </div>
-      <?php endforeach; ?>
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn" onclick="closeActivitiesModal()">Close</button>
     </div>
   </div>
 </div>
@@ -549,20 +483,6 @@ document.querySelectorAll('.modal-overlay').forEach(modal => {
 
 function openAnnouncementModal()  { document.getElementById('announcementModal').classList.add('open'); }
 function closeAnnouncementModal() { document.getElementById('announcementModal').classList.remove('open'); }
-
-// ---- Recent Activities: show "View more" only when the list is longer than the card ----
-function openActivitiesModal()  { document.getElementById('activitiesModal').classList.add('open'); }
-function closeActivitiesModal() { document.getElementById('activitiesModal').classList.remove('open'); }
-
-function checkActivitiesOverflow() {
-  const card = document.getElementById('activitiesCard');
-  const body = document.getElementById('activitiesBody');
-  if (!card || !body) return;
-  card.classList.toggle('is-clipped', body.scrollHeight > body.clientHeight + 2);
-}
-window.addEventListener('load', checkActivitiesOverflow);
-window.addEventListener('resize', checkActivitiesOverflow);
-checkActivitiesOverflow();
 </script>
 
 <?php include '../includes/admin_footer.php'; ?>
